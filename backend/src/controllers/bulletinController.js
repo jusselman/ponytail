@@ -10,6 +10,15 @@ const MUSICIAN_TAGS = ['New Release', 'Show', 'Crowdfunding', 'Milestone', 'Look
 const LISTENER_TAGS = ['Recommendation', 'Show Recap', 'Discussion', 'Question'];
 const SHARED_TAGS = ['General'];
 
+// ── Sample posts (migration 017's seeded demo posts and replies) ──
+// They are made up, so the app labels them "Sample" and they must never read as
+// real people's posts, reviews or engagement once real users arrive (FTC rule on
+// fake reviews and testimonials, 16 CFR Part 465). Shown by default in
+// development for demos, hidden by default in production. Override with
+// BULLETIN_SAMPLE_POSTS=on or off.
+const SHOW_SAMPLE_POSTS =
+  (process.env.BULLETIN_SAMPLE_POSTS || (process.env.NODE_ENV === 'production' ? 'off' : 'on')) === 'on';
+
 const MAX_BODY_LENGTH = 1000;
 const MAX_REPLY_LENGTH = 500;
 const MAX_FIELD_LENGTH = 120;
@@ -133,12 +142,13 @@ const mapAuthor = (row, prefix = '') => {
   const s = row[`${prefix}seed_author`] || {};
   return {
     id: null, username: s.handle || null, name: s.name || 'Ponytail',
-    profilePicture: null, isArtist: Boolean(s.isArtist), verified: Boolean(s.isArtist), hue: s.hue ?? null, seeded: true,
+    profilePicture: null, isArtist: Boolean(s.isArtist), verified: false, hue: s.hue ?? null, seeded: true,
   };
 };
 
 const mapPost = (row, userId) => ({
   id: row.id,
+  sample: Boolean(row.seed_key),
   author: mapAuthor(row),
   mine: Boolean(row.author_id) && row.author_id === userId,
   body: row.body,
@@ -157,6 +167,7 @@ const mapPost = (row, userId) => ({
 
 const mapReply = (row, userId) => ({
   id: row.id,
+  sample: Boolean(row.seed_key),
   postId: row.post_id,
   author: mapAuthor(row),
   mine: Boolean(row.author_id) && row.author_id === userId,
@@ -179,7 +190,10 @@ const POST_SELECT = `
   LEFT JOIN users u ON u.id = p.author_id`;
 
 const fetchPost = async (postId, userId) => {
-  const result = await db.query(`${POST_SELECT} WHERE p.id = $2 AND ${notBlocked('p.author_id')}`, [userId, postId]);
+  const result = await db.query(
+    `${POST_SELECT} WHERE p.id = $2 AND ${notBlocked('p.author_id')} AND (p.seed_key IS NULL OR $3::boolean)`,
+    [userId, postId, SHOW_SAMPLE_POSTS]
+  );
   return result.rows[0] ? mapPost(result.rows[0], userId) : null;
 };
 
@@ -192,9 +206,10 @@ const getPosts = async (req, res) => {
       `${POST_SELECT}
        WHERE ($2::timestamptz IS NULL OR p.created_at < $2::timestamptz)
          AND ${notBlocked('p.author_id')}
+         AND (p.seed_key IS NULL OR $4::boolean)
        ORDER BY p.created_at DESC
        LIMIT $3`,
-      [userId, before || null, PAGE_SIZE + 1]
+      [userId, before || null, PAGE_SIZE + 1, SHOW_SAMPLE_POSTS]
     );
     const rows = result.rows.slice(0, PAGE_SIZE);
     res.json({ posts: rows.map(r => mapPost(r, userId)), hasMore: result.rows.length > PAGE_SIZE });
@@ -297,8 +312,9 @@ const getReplies = async (req, res) => {
     const post = await fetchPost(req.params.id, userId);
     if (!post) return res.status(404).json({ error: 'Post not found.' });
     const result = await db.query(
-      `${REPLY_SELECT} WHERE r.post_id = $2 AND ${notBlocked('r.author_id')} ORDER BY r.created_at ASC`,
-      [userId, req.params.id]
+      `${REPLY_SELECT} WHERE r.post_id = $2 AND ${notBlocked('r.author_id')}
+         AND (r.seed_key IS NULL OR $3::boolean) ORDER BY r.created_at ASC`,
+      [userId, req.params.id, SHOW_SAMPLE_POSTS]
     );
     res.json({ post, replies: result.rows.map(r => mapReply(r, userId)) });
   } catch (err) {

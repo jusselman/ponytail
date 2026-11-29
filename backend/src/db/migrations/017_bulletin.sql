@@ -9,6 +9,9 @@
 -- identified by (title/album, artist) with its display fields denormalized
 -- into attachment JSONB rather than FK'd to seed_tracks.
 --
+-- Every name, handle, band, album and event in these seeds is invented. Never
+-- use a real artist's name: a made-up post under a real person's name puts words
+-- in their mouth (false endorsement, right of publicity). See migration 022.
 -- Seeded demo posts: the old hardcoded MOCK_POSTS are inserted below so the
 -- feed looks full for demos. Their authors are not real accounts, so those
 -- rows have author_id NULL and carry seed_author (name, handle, isArtist,
@@ -86,13 +89,13 @@ INSERT INTO bulletin_posts (seed_key, seed_author, body, tag, details, seed_medi
 ('mock-9', '{"name":"Ren Castellano","handle":"rencastellano","isArtist":false,"hue":200}',
  'album release party for Neon Parish was UNREAL. sweatiest room in Oakland, best possible way. photo dump incoming',
  'Show Recap', '{"artist":"Neon Parish"}', '{"type":"photo","label":"Neon Parish release party"}', 289, 8, NOW() - INTERVAL '1 day 2 hours'),
-('mock-10', '{"name":"Kaare Norge","handle":"kaarenorge","isArtist":true,"hue":200}',
+('mock-10', '{"name":"Lowtide Atlas","handle":"lowtideatlas","isArtist":true,"hue":200}',
  'Fjord Sessions Vol. 2 is streaming now. Recorded mostly in silence, mostly at night, mostly because I couldn''t sleep. Hope it does for you what it did for me.',
  'New Release', NULL, '{"type":"album","label":"Fjord Sessions Vol. 2"}', 445, 61, NOW() - INTERVAL '1 day 4 hours'),
 ('mock-11', '{"name":"Ponytail Curators","handle":"ponytailpicks","isArtist":false,"hue":190}',
- '5 independent artists quietly having the best year on Ponytail right now: Margot Veil, Dusk Relay, Neon Parish, Sable Junction, and Kaare Norge. Zero label money behind any of it. Just word of mouth.',
+ '5 independent artists quietly having the best year on Ponytail right now: Margot Veil, Dusk Relay, Neon Parish, Sable Junction, and Lowtide Atlas. Zero label money behind any of it. Just word of mouth.',
  'Recommendation', NULL, NULL, 921, 302, NOW() - INTERVAL '2 days'),
-('mock-12', '{"name":"Petteri Sariola","handle":"petterisariola","isArtist":true,"hue":60}',
+('mock-12', '{"name":"Juniper Fret","handle":"juniperfret","isArtist":true,"hue":60}',
  'Open Strings just crossed 10,000 plays. No label, no ad spend, no algorithm push — just this community passing it along one person at a time. I genuinely don''t have the words. Thank you.',
  'Milestone', NULL, NULL, 1340, 410, NOW() - INTERVAL '2 days 3 hours'),
 ('mock-13', '{"name":"Nola Voss","handle":"nolavoss","isArtist":true,"hue":180}',
