@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { register, updateProfile } from '../services/authService';
 import UsernameStep from '../components/UsernameStep';
+import BirthdayStep from '../components/BirthdayStep';
 import MiniPlayer from '../components/MiniPlayer';
 import FooterNav from '../components/FooterNav';
 import PonytailNotice from '../components/PonytailNotice';
@@ -699,7 +700,8 @@ const PlaceholderSlide = ({ setAppScreen }) => (
 
 // ─── Root Onboarding Component ────────────────────────────────────────────────
 export default function OnboardingScreen({ setScreen }) {
-  const [step, setStep] = useState("email");
+  const [step, setStep] = useState("birthday");   // date of birth first, before any email (COPPA)
+  const [birthDate, setBirthDate] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [artists, setArtists] = useState([]);
@@ -714,7 +716,7 @@ export default function OnboardingScreen({ setScreen }) {
   const handleFinishSignup = async (selectedArtists) => {
     setLoading(true);
     try {
-      await register(email, username, password);
+      await register(email, username, password, false, null, null, birthDate);
       await updateProfile({ favorite_artists: selectedArtists });
       setArtists(selectedArtists);
 
@@ -806,6 +808,9 @@ export default function OnboardingScreen({ setScreen }) {
           )}
 
           {/* ── Form steps ── */}
+          {step === "birthday" && (
+            <BirthdayStep birthDate={birthDate} setBirthDate={setBirthDate} onNext={() => setStep("email")} NextButton={NextButton} colors={colors} />
+          )}
           {step === "email" && <EmailStep email={email} setEmail={setEmail} onNext={() => setStep("password")} />}
           {step === "password" && <PasswordStep password={password} setPassword={setPassword} onNext={() => setStep("username")} loading={loading} />}
           {step === "username" && (

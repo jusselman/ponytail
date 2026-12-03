@@ -101,6 +101,18 @@ export default function AboutPonytailModal({ isOpen, onClose }) {
           }}>
             You made the song. You should get the respect — and the money — that comes with it.
           </div>
+
+          {/* Credits — the GeoNames place data behind city search and "near me"
+          is licensed CC BY 4.0, which requires this attribution. */}
+          <div style={{
+            marginTop: "20px", paddingTop: "14px", borderTop: `1px solid ${colors.border}`,
+            fontSize: "11px", color: colors.textSecondary, fontFamily: "'Kanit', sans-serif", lineHeight: 1.6,
+          }}>
+            City and place data from{" "}
+            <a href="https://www.geonames.org" target="_blank" rel="noopener noreferrer" style={{ color: colors.teal, textDecoration: "none" }}>GeoNames</a>,
+            used under the{" "}
+            <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer" style={{ color: colors.teal, textDecoration: "none" }}>Creative Commons Attribution 4.0 license</a>.
+          </div>
         </div>
 
         {/* Pinned footer */}

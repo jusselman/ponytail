@@ -19,9 +19,10 @@ const { guardUploadsStatic } = require('./utils/uploads');
 
 const app = express();
 
-// Safety net: whatever a route sends back, a password hash is never included,
-// even if a whole user row is passed to res.json by mistake (SECURITY_RISKS.md SR-13)
-const NEVER_SENT = new Set(['password_hash']);
+// Safety net: whatever a route sends back, a password hash or date of birth is
+// never included, even if a whole user row is passed to res.json by mistake
+// (SECURITY_RISKS.md SR-13). The app never needs the birth date back.
+const NEVER_SENT = new Set(['password_hash', 'birth_date']);
 app.set('json replacer', (key, value) => (NEVER_SENT.has(key) ? undefined : value));
 
 // Behind a hosting proxy or load balancer (most production setups), set

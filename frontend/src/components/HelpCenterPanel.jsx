@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { SUPPORT_EMAIL } from "../constants/legal";
 
 // ─── Colors — matches SettingsPanel.jsx / EditProfilePanel.jsx's palette ───────
 const colors = {
@@ -33,21 +34,25 @@ const ChevronDown = ({ open }) => (
 // topic sections of question/answer pairs, then a closing contact block. ──
 const INTRO = "Ponytail is built by musicians, for musicians. If something feels off, confusing, or just plain broken, tell us — that's how we fix things. This page covers the questions we get most.";
 
+// Every answer here must describe the app as it actually works today. Planned
+// features are labelled as plans, never as things a person can already use: a
+// help page that promises prices, dashboards or payouts that don't exist is a
+// misleading claim once the app is public. Update this list when features ship.
 const FAQ_SECTIONS = [
   {
     section: "Getting Started",
     items: [
       {
         q: "How do I make an account?",
-        a: "Download the app, tap “Sign Up,” and choose whether you're joining as a listener, a musician, or both (most people end up being both). If you're signing up as a musician, you'll need a valid ID and a way to receive payouts — we'll walk you through that during setup.",
+        a: "Tap “Sign Up” and choose whether you're joining as a listener or a musician. You need to be at least 13 to use Ponytail.",
       },
       {
         q: "Is Ponytail free?",
-        a: "Listening is free with ads, or ad-free for $6.99/month. Musicians don't pay anything to upload or distribute their music. We make money on subscriptions and take a small cut of streams — around 10%. The rest goes to the person who made the song.",
+        a: "Yes. Listening is free right now, and musicians never pay to upload. We're planning a free plan with ads and a paid ad-free plan. We'll announce the prices and terms before anyone is charged anything.",
       },
       {
         q: "Can I use Ponytail on more than one device?",
-        a: "Yes. Your library, playlists, and listening settings sync across phone, tablet, and web.",
+        a: "Yes. Your playlists, library, and settings are saved to your account, so they're there wherever you sign in.",
       },
     ],
   },
@@ -55,37 +60,29 @@ const FAQ_SECTIONS = [
     section: "Payments and Payouts",
     items: [
       {
-        q: "How much do musicians actually get paid?",
-        a: "About 90% of what a stream or sale generates goes directly to the musician. We think that's how it should work — you made the thing, you should get paid for it.",
+        q: "How do musicians get paid?",
+        a: "Right now, through tips: listeners can send an artist a tip from any of their tracks. Before you pay, the tip screen shows exactly how much the artist receives after the card processing fee.",
       },
       {
         q: "When do payouts happen?",
-        a: "Payouts go out monthly, as long as you've hit the $10 minimum. If you haven't hit it yet, it rolls over to the next month automatically.",
+        a: "Payouts aren't live yet. When they launch, we plan to send them monthly once your balance reaches $10, with smaller balances rolling over to the next month.",
       },
       {
-        q: "Where does my money actually come from?",
-        a: "Subscription revenue gets split based on what you personally listened to, not lumped into one big pool and divided by total plays across the platform. If you streamed an artist 40 times this month, more of your subscription goes to them specifically. We think this is fairer than the industry standard, and it's one of the things we built Ponytail to fix.",
-      },
-      {
-        q: "Why does my payout look different from last month?",
-        a: "A few things move the number: total listening hours, subscriber count, and how many of your streams came from paid vs. ad-supported listeners. Check your Earnings dashboard for a full breakdown — we don't hide the math.",
+        q: "How will subscription money be shared?",
+        a: "When subscriptions launch, we plan to split each subscriber's payment based on who they actually listened to, instead of pooling everyone's money and dividing it by total plays. If you streamed an artist 40 times this month, more of your subscription would go to them. We'll publish the details before subscriptions start.",
       },
     ],
   },
   {
-    section: "Your Algorithm, Your Rules",
+    section: "Finding Music",
     items: [
       {
-        q: "What does it mean that I control my algorithm?",
-        a: "Most streaming apps decide what you hear next based on what keeps you scrolling. We flipped that. In Settings > Discovery, you can adjust how much weight goes to new artists, genres you already love, friends' listening activity, and pure randomness. You can also turn off algorithmic recommendations entirely and build your own queue by hand.",
+        q: "How does discovery work on Ponytail?",
+        a: "You choose what shapes it. In Search > Discovery, pick the genres and places you want to explore, including music from near you. Radio stations can be built around an artist and styled your way. Recommendations come from simple matching on genre, place, and what you've played, not from an engagement algorithm.",
       },
       {
         q: "Why can't I find a song I know is on Ponytail?",
-        a: "Try checking your Discovery settings — if you've turned down “new music” weighting, some tracks may be filtered out of search suggestions (though direct search should still find them). If it's still missing, search for the artist's page directly.",
-      },
-      {
-        q: "How do I reset my algorithm settings back to default?",
-        a: "Settings > Discovery > Reset to Default. This won't affect your saved playlists or library.",
+        a: "Try searching for the artist's name, then look on their page. If it's still missing, the artist may have removed it.",
       },
     ],
   },
@@ -94,15 +91,15 @@ const FAQ_SECTIONS = [
     items: [
       {
         q: "How do I upload a track?",
-        a: "Musician Dashboard > Upload. You'll need the audio file, cover art, and basic metadata (title, genre, release date). Uploads usually go live within a few hours.",
+        a: "From a musician account, go to My Music and tap “+ Upload.” Add the audio file and a title, plus an album name and cover art if you like. Your track appears on Ponytail right away.",
       },
       {
         q: "Do I keep the rights to my music?",
-        a: "Yes, completely. Ponytail is a distribution platform, not a label. You own your masters, your publishing, all of it.",
+        a: "Yes. Uploading doesn't transfer ownership and isn't exclusive, so you can release the same music anywhere else. You're only giving Ponytail permission to stream it in the app (see the Terms of Service). Please upload only music you have the rights to.",
       },
       {
         q: "Can I remove a track after uploading it?",
-        a: "Yes, anytime, from the Musician Dashboard. Removal is instant, though it can take a day or two to fully clear from listeners' cached libraries.",
+        a: "Yes, anytime, from My Music. It's removed from Ponytail right away, including from other people's playlists.",
       },
     ],
   },
@@ -111,15 +108,15 @@ const FAQ_SECTIONS = [
     items: [
       {
         q: "How do I change my email or password?",
-        a: "Settings > Account.",
+        a: "To change your password, go to Settings > Change Password. Changing your email isn't available in the app yet, so email us and we'll help.",
       },
       {
         q: "How do I delete my account?",
-        a: "Settings > Account > Delete Account. This is permanent — your listening history, playlists, and (if you're a musician) uploaded tracks will be removed. If you're a musician with pending payouts, those get paid out first.",
+        a: "Settings > Delete Account. This is permanent: your profile, playlists, posts, messages, listening history, and (if you're a musician) uploaded tracks are deleted.",
       },
       {
         q: "Does Ponytail sell my data?",
-        a: "No. We use your listening data to run your personal algorithm settings and calculate musician payouts. That's it.",
+        a: "No. We use your listening activity to run your recommendations and stations, and nothing else. The Privacy Policy has the full details.",
       },
     ],
   },
@@ -222,6 +219,27 @@ export default function HelpCenterPanel({ isOpen, onClose }) {
           </div>
         ))}
 
+        {/* Crisis resources — always visible, not tucked inside an accordion, so
+        someone who needs it doesn't have to hunt for it. */}
+        <div role="region" aria-label="Crisis support" style={{
+          backgroundColor: colors.bgCard, borderRadius: "14px", border: `1px solid ${colors.teal}`,
+          padding: "18px", marginBottom: "16px",
+        }}>
+          <h3 style={{ fontSize: "14px", fontWeight: "700", color: colors.text, fontFamily: "'Kanit', sans-serif", margin: "0 0 8px" }}>
+            If you or someone else is in crisis
+          </h3>
+          <div style={{ fontSize: "13px", color: colors.textSecondary, fontFamily: "'Kanit', sans-serif", lineHeight: 1.6 }}>
+            If you're thinking about suicide or are worried about someone, call or text{" "}
+            <a href="tel:988" style={{ color: colors.teal, textDecoration: "none", fontWeight: "600" }}>988</a>
+            {" "}to reach the 988 Suicide &amp; Crisis Lifeline. It's free, confidential, and open 24/7 in the US.
+            If someone is in immediate danger, call{" "}
+            <a href="tel:911" style={{ color: colors.teal, textDecoration: "none", fontWeight: "600" }}>911</a>.
+            Outside the US,{" "}
+            <a href="https://findahelpline.com" target="_blank" rel="noopener noreferrer" style={{ color: colors.teal, textDecoration: "none", fontWeight: "600" }}>findahelpline.com</a>
+            {" "}lists free services in your country.
+          </div>
+        </div>
+
         {/* Still Stuck? — closing contact block, styled as a card rather than
         another accordion row since it's a call to action, not a Q&A. */}
         <div style={{
@@ -238,14 +256,14 @@ export default function HelpCenterPanel({ isOpen, onClose }) {
             fontSize: "13px", color: colors.textSecondary, fontFamily: "'Kanit', sans-serif",
             lineHeight: 1.6, marginBottom: "12px",
           }}>
-            Message us at{" "}
+            Email us at{" "}
             <a
-              href="mailto:support@ponytail.app"
+              href={`mailto:${SUPPORT_EMAIL}`}
               style={{ color: colors.teal, textDecoration: "none", fontWeight: "600" }}
             >
-              support@ponytail.app
+              {SUPPORT_EMAIL}
             </a>
-            {" "}or use the in-app chat (Settings &gt; Contact Support). We're a small team, but we read everything, and if enough people flag the same problem, it jumps the queue.
+            . We're a small team, but we read everything, and if enough people flag the same problem, it jumps the queue.
           </div>
         </div>
       </div>

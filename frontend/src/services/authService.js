@@ -58,13 +58,14 @@ export const logout = async () => {
 // sent true by the separate musician signup flow (regular listener signup never
 // passes it, so it defaults to false server-side exactly as before), and
 // `display_name` becomes the musician's public artist/stage name.
+// `birthDate` (YYYY-MM-DD) is required: the server refuses signups under 13.
 //
 // `musicianProfile`, if provided, carries the extra musician-onboarding answers —
 // location (city label) + locationPlaceId (the picked places row, which the
 // backend turns into coordinates), genre, subgenre, mood, soundDescription (Tag 5) — which seed
 // both the personalized radio station and every track that musician later
 // uploads (see uploadTrack, which no longer takes its own genre for this reason).
-export const register = async (email, username, password, is_artist = false, display_name = null, musicianProfile = null) => {
+export const register = async (email, username, password, is_artist = false, display_name = null, musicianProfile = null, birthDate = null) => {
   const response = await axios.post(`${API_URL}/auth/register`, {
     email,
     username,
@@ -77,6 +78,7 @@ export const register = async (email, username, password, is_artist = false, dis
     subgenre: musicianProfile?.subgenre || null,
     mood: musicianProfile?.mood || null,
     sound_description: musicianProfile?.soundDescription || null,
+    birth_date: birthDate,   // YYYY-MM-DD from the signup's BirthdayStep
   });
   await storeToken(response.data.token);
   return response.data;

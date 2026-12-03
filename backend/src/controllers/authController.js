@@ -6,6 +6,7 @@ const { normalizeEmail } = require('../utils/email');
 const { cleanLine, LIMITS } = require('../utils/cleanText');
 const { assertUsernameAvailable, normalizeUsername } = require('../services/usernames');
 const { assertNameAvailable, effectiveName, sendNameError, NameError } = require('../services/artistIdentity');
+const { MIN_SIGNUP_AGE, ageOn } = require('../utils/age');
 
 const generateToken = (user) => {
   return jwt.sign(
@@ -29,7 +30,14 @@ const register = async (req, res) => {
   const {
     email: rawEmail, username: rawUsername, password, display_name: rawDisplayName, is_artist,
     location: rawLocation, location_place_id, genre, subgenre, mood, sound_description,
+    birth_date,
   } = req.body;
+
+  // ── Age first, before anything is checked or stored (COPPA): under 13 gets
+  // the same neutral answer the app shows, and nothing about them is kept. ──
+  const age = ageOn(birth_date);
+  if (age === null) return res.status(400).json({ error: 'Please enter your date of birth.', code: 'BIRTH_DATE' });
+  if (age < MIN_SIGNUP_AGE) return res.status(403).json({ error: "Sorry, you can't create a Ponytail account.", code: 'AGE' });
 
   const email = normalizeEmail(rawEmail);
   // Usernames are chosen at signup, stored in lower case and compared ignoring
@@ -83,14 +91,16 @@ const register = async (req, res) => {
     const result = await db.query(
       `INSERT INTO users (email, username, display_name, password_hash, is_artist,
                           location, genre, subgenre, mood, sound_description,
-                          location_place_id, location_lat, location_lng, location_country, location_region)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)
+                          location_place_id, location_lat, location_lng, location_country, location_region,
+                          birth_date)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)
        RETURNING id, email, username, display_name, is_artist,
                  location, genre, subgenre, mood, sound_description, created_at`,
       [
         email, username, display_name || username, password_hash, Boolean(is_artist),
         locationLabel, genre || null, subgenre || null, mood || null, trimmedSoundDescription,
         place?.id ?? null, place?.lat ?? null, place?.lng ?? null, place?.country_code ?? null, place?.admin1_code ?? null,
+        birth_date,
       ]
     );
 

@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { register, checkArtistName } from '../services/authService';
 import UsernameStep, { suggestUsername } from '../components/UsernameStep';
+import BirthdayStep from '../components/BirthdayStep';
 import PonytailNotice, { NameTakenIcon } from '../components/PonytailNotice';
 import { searchCities } from '../services/placesService';
 import PonyMoodBg from '../assets/images/PonyMood.png';
@@ -655,7 +656,8 @@ const SoundDescriptionStep = ({ soundDescription, setSoundDescription, onNext, l
 // slides (intro/artist/pony mode/goat mode); those exist to warm up a listener's
 // personalized feed, which isn't relevant to an account whose purpose is uploading. ──
 export default function MusicianOnboardingScreen({ setScreen }) {
-  const [step, setStep] = useState("email");
+  const [step, setStep] = useState("birthday");   // date of birth first, before any email (COPPA)
+  const [birthDate, setBirthDate] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [artistName, setArtistName] = useState("");
@@ -692,7 +694,7 @@ export default function MusicianOnboardingScreen({ setScreen }) {
         subgenre,
         mood,
         soundDescription: soundDescription.trim(),
-      }); // is_artist: true, display_name: artist name
+      }, birthDate); // is_artist: true, display_name: artist name
       setScreen("home");
     } catch (err) {
       if (!err.response) {
@@ -760,6 +762,9 @@ export default function MusicianOnboardingScreen({ setScreen }) {
               Artist Sign Up
             </div>
 
+            {step === "birthday" && (
+              <BirthdayStep birthDate={birthDate} setBirthDate={setBirthDate} onNext={() => setStep("email")} NextButton={NextButton} colors={colors} />
+            )}
             {step === "email" && <EmailStep email={email} setEmail={setEmail} onNext={() => setStep("password")} />}
             {step === "password" && <PasswordStep password={password} setPassword={setPassword} onNext={() => setStep("artistName")} />}
             {step === "artistName" && (
