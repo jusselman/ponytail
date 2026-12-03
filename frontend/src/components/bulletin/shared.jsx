@@ -50,6 +50,21 @@ const isPastDay = (s) => {
 export const formatCount = (n) => (n >= 1000 ? `${(n / 1000).toFixed(1).replace(/\.0$/, "")}k` : String(n));
 const formatMoney = (n) => `$${Number(n).toLocaleString()}`;
 
+// Marks the seeded demo posts and replies (post.sample / reply.sample from the
+// server) so nobody reads them as real people's posts, reviews or engagement.
+export const SamplePill = () => (
+  <span
+    title="Example post written for the demo, not by a real Ponytail user"
+    style={{
+      fontSize: "10px", fontWeight: "600", fontFamily: kanit, letterSpacing: "0.3px",
+      color: colors.muted, border: `1px solid ${colors.border}`, borderRadius: "999px",
+      padding: "1px 7px", lineHeight: 1.4,
+    }}
+  >
+    Sample
+  </span>
+);
+
 // ─── Icons ────────────────────────────────────────────────────────────────────
 // Verified artist: driven only by the server's artist_verified flag (author.verified),
 // never by is_artist, since anyone can sign up as an artist.
@@ -444,6 +459,7 @@ export const FeedPost = ({ post, index = 0, inThread = false, onToggleLike, onOp
             )}
             <span style={{ fontSize: "11px", color: colors.muted }}>·</span>
             <span style={{ fontSize: "12px", color: colors.muted, fontFamily: kanit }}>{timeAgo(post.createdAt)}</span>
+            {post.sample && <SamplePill />}
           </div>
 
           {post.tag && <div style={{ marginTop: "4px" }}><TagPill label={post.tag} /></div>}

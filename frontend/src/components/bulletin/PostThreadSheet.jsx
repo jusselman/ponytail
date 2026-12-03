@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { getBulletinReplies, createBulletinReply, deleteBulletinReply } from '../../services/bulletinService';
 import { MAX_REPLY_LENGTH } from '../../constants/bulletinTags';
-import { colors, kanit, Avatar, VerifiedBadge, FeedPost, XIcon, timeAgo } from './shared';
+import { SamplePill, colors, kanit, Avatar, VerifiedBadge, FeedPost, XIcon, timeAgo } from './shared';
 
 // ─── Reply thread ─────────────────────────────────────────────────────────────
 // Slides up when a post (or its comment button) is tapped: the post at the
@@ -49,6 +49,7 @@ const Reply = ({ reply, onDelete, onOpenAuthor }) => {
           <span style={{ fontSize: "11px", color: colors.muted }}>·</span>
           <span style={{ fontSize: "11.5px", color: colors.muted, fontFamily: kanit }}>{timeAgo(reply.createdAt)}</span>
           {reply.pending && <span style={{ fontSize: "11px", color: colors.muted, fontFamily: kanit }}>· sending</span>}
+          {reply.sample && <SamplePill />}
         </div>
         <div style={{ fontSize: "13px", color: colors.text, fontFamily: kanit, lineHeight: 1.45, marginTop: "3px", whiteSpace: "pre-wrap", wordBreak: "break-word" }}>
           {reply.body}
