@@ -1223,7 +1223,8 @@ router.get('/me', requireAuth, getMe);
 // deleting and recreating the account. The SET clause is built dynamically from
 // whichever fields are actually present in the body, so this one endpoint still
 // works unchanged for the listener's favorite-artists-only update. ──
-router.put('/update-profile', async (req, res) => {
+// requireAuth in front so deleted and suspended accounts are refused here too
+router.put('/update-profile', requireAuth, async (req, res) => {
   const token = req.headers.authorization?.split(' ')[1];
   if (!token) return res.status(401).json({ error: 'Unauthorized' });
 

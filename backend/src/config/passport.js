@@ -23,7 +23,7 @@ passport.use(new LocalStrategy(
     try {
       // Only the columns sign-in needs (SECURITY_RISKS.md SR-13)
       const result = await db.query(
-        `SELECT id, email, username, display_name, is_artist, artist_verified, password_hash
+        `SELECT id, email, username, display_name, is_artist, artist_verified, suspended_at, password_hash
          FROM users WHERE lower(email) = $1`,
         [normalizeEmail(email)]
       );

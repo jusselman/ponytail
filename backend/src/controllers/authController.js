@@ -7,6 +7,7 @@ const { cleanLine, LIMITS } = require('../utils/cleanText');
 const { assertUsernameAvailable, normalizeUsername } = require('../services/usernames');
 const { assertNameAvailable, effectiveName, sendNameError, NameError } = require('../services/artistIdentity');
 const { MIN_SIGNUP_AGE, ageOn } = require('../utils/age');
+const { SUSPENDED_MESSAGE } = require('../middleware/authMiddleware');
 
 const generateToken = (user) => {
   return jwt.sign(
@@ -120,7 +121,10 @@ const register = async (req, res) => {
 // POST /api/auth/login
 const login = async (req, res) => {
   // Passport local strategy handles validation
-  // If we reach here, req.user is populated
+  // If we reach here, req.user is populated, and the password was right. Only
+  // then is a suspension mentioned, so it never reveals whether an email has an
+  // account (reviewReports.js sets suspended_at).
+  if (req.user.suspended_at) return res.status(403).json({ error: SUSPENDED_MESSAGE, code: 'SUSPENDED' });
   const token = generateToken(req.user);
   res.json({
     token,

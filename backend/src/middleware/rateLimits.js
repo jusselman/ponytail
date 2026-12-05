@@ -72,8 +72,9 @@ const uploads = make({ windowMs: HOUR, limit: 60, byAccount: true, message: "You
 const tips = make({ windowMs: HOUR, limit: 60, byAccount: true, message: "You've sent a lot of tips in the last hour." });
 const posting = make({ windowMs: 10 * MINUTE, limit: 30, byAccount: true, message: "You're posting very quickly." });
 const messaging = make({ windowMs: MINUTE, limit: 30, byAccount: true, message: "You're sending messages very quickly." });
+const reports = make({ windowMs: HOUR, limit: 30, byAccount: true, message: "You've sent a lot of reports in the last hour." });
 
 module.exports = {
   general, loginByAddress, loginByEmailAndAddress, loginByEmail, signup, nameCheck, changePassword,
-  claims, uploads, tips, posting, messaging,
+  claims, uploads, tips, posting, messaging, reports,
 };
