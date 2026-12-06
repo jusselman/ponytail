@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { SUPPORT_EMAIL } from "../constants/legal";
+import CrisisResources from "./CrisisResources";
 
 // ─── Colors — matches SettingsPanel.jsx / EditProfilePanel.jsx's palette ───────
 const colors = {
@@ -221,24 +222,7 @@ export default function HelpCenterPanel({ isOpen, onClose }) {
 
         {/* Crisis resources — always visible, not tucked inside an accordion, so
         someone who needs it doesn't have to hunt for it. */}
-        <div role="region" aria-label="Crisis support" style={{
-          backgroundColor: colors.bgCard, borderRadius: "14px", border: `1px solid ${colors.teal}`,
-          padding: "18px", marginBottom: "16px",
-        }}>
-          <h3 style={{ fontSize: "14px", fontWeight: "700", color: colors.text, fontFamily: "'Kanit', sans-serif", margin: "0 0 8px" }}>
-            If you or someone else is in crisis
-          </h3>
-          <div style={{ fontSize: "13px", color: colors.textSecondary, fontFamily: "'Kanit', sans-serif", lineHeight: 1.6 }}>
-            If you're thinking about suicide or are worried about someone, call or text{" "}
-            <a href="tel:988" style={{ color: colors.teal, textDecoration: "none", fontWeight: "600" }}>988</a>
-            {" "}to reach the 988 Suicide &amp; Crisis Lifeline. It's free, confidential, and open 24/7 in the US.
-            If someone is in immediate danger, call{" "}
-            <a href="tel:911" style={{ color: colors.teal, textDecoration: "none", fontWeight: "600" }}>911</a>.
-            Outside the US,{" "}
-            <a href="https://findahelpline.com" target="_blank" rel="noopener noreferrer" style={{ color: colors.teal, textDecoration: "none", fontWeight: "600" }}>findahelpline.com</a>
-            {" "}lists free services in your country.
-          </div>
-        </div>
+        <CrisisResources colors={colors} style={{ marginBottom: "16px" }} />
 
         {/* Still Stuck? — closing contact block, styled as a card rather than
         another accordion row since it's a call to action, not a Q&A. */}

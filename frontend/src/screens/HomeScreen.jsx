@@ -7,6 +7,7 @@ import FullPlayer from '../components/FullPlayer';
 import ProfilePanel from '../components/ProfilePanel';
 import PublicPlaylistPanel from '../components/PublicPlaylistPanel';
 import MessagesLayer from '../components/MessagesLayer';
+import ReportSheet from '../components/ReportSheet';
 import TipPanel, { TipHeartIcon } from '../components/TipPanel';
 import { useUI } from '../context/UIContext';
 import { usePlayer } from '../context/PlayerContext';
@@ -521,6 +522,7 @@ export default function HomeScreen({ setScreen }) {
           <FullPlayer />
           <ProfilePanel />
           <MessagesLayer />
+          <ReportSheet />
           <PublicPlaylistPanel />
           <TipPanel />
 

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useUI } from '../../context/UIContext';
 import { usePlayer } from '../../context/PlayerContext';
 import { getAlbumTracks } from '../../services/bulletinService';
 import { tagColor } from '../../constants/bulletinTags';
@@ -416,6 +417,9 @@ export const FeedPost = ({ post, index = 0, inThread = false, onToggleLike, onOp
   const [deleting, setDeleting] = useState(false);
   const { author } = post;
   const authorClickable = !author.seeded && onOpenAuthor;
+  const { openReport } = useUI();
+  // Other people's real posts can be reported (sample posts are ours, not a user's)
+  const canReport = !post.mine && !post.sample;
 
   const handleDelete = async () => {
     setDeleting(true);
@@ -495,10 +499,15 @@ export const FeedPost = ({ post, index = 0, inThread = false, onToggleLike, onOp
         </div>
       </div>
 
-      {/* ── Your own post: ⋯ menu with Delete (inline confirm, no browser dialog) ── */}
-      {post.mine && onDelete && (
+      {/* ── ⋯ menu: Delete on your own post (inline confirm, no browser dialog),
+      Report on anyone else's ── */}
+      {((post.mine && onDelete) || canReport) && (
         <div onClick={e => e.stopPropagation()} style={{ position: "absolute", top: "10px", right: "10px" }}>
-          <button onClick={() => { setMenuOpen(o => !o); setConfirmDelete(false); }} style={{ background: "none", border: "none", cursor: "pointer", padding: "4px", display: "flex" }}>
+          <button
+            onClick={() => { setMenuOpen(o => !o); setConfirmDelete(false); }}
+            aria-label="Post options" aria-expanded={menuOpen}
+            style={{ background: "none", border: "none", cursor: "pointer", padding: "4px", display: "flex" }}
+          >
             <MoreIcon />
           </button>
           {menuOpen && (
@@ -507,7 +516,14 @@ export const FeedPost = ({ post, index = 0, inThread = false, onToggleLike, onOp
               backgroundColor: "#333", borderRadius: "12px", padding: "6px",
               boxShadow: "0 10px 30px rgba(0,0,0,0.5)", border: `1px solid ${colors.border}`,
             }}>
-              {!confirmDelete ? (
+              {canReport ? (
+                <button
+                  onClick={() => { setMenuOpen(false); openReport({ type: 'post', id: post.id, username: author.username }); }}
+                  style={menuItemStyle(colors.text)}
+                >
+                  Report post
+                </button>
+              ) : !confirmDelete ? (
                 <button onClick={() => setConfirmDelete(true)} style={menuItemStyle(colors.danger)}>Delete post</button>
               ) : (
                 <>

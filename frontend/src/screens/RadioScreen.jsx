@@ -14,6 +14,7 @@ import FullPlayer from '../components/FullPlayer';
 import ProfilePanel from '../components/ProfilePanel';
 import PublicPlaylistPanel from '../components/PublicPlaylistPanel';
 import MessagesLayer from '../components/MessagesLayer';
+import ReportSheet from '../components/ReportSheet';
 import StationNameEditor from '../components/StationNameEditor';
 import CityPickerSheet from '../components/CityPickerSheet';
 import { setHomeCity } from '../services/placesService';
@@ -1300,6 +1301,7 @@ export default function RadioScreen({ setScreen }) {
 
           {/* ── Read-only viewer for a playlist you don't own ── */}
           <MessagesLayer />
+          <ReportSheet />
           <PublicPlaylistPanel />
 
           {/* ── Station info + station list ── */}

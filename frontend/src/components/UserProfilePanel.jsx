@@ -4,7 +4,7 @@ import { useUI } from '../context/UIContext';
 import { openConversation as openConversationApi } from '../services/messageService';
 import { blockUser, unblockUser } from '../services/blockService';
 import LogoutConfirmModal from './LogoutConfirmModal';
-import { BlockToggleButton } from './messages/shared';
+import { BlockToggleButton, ReportButton } from './messages/shared';
 import VerifiedBadge from './VerifiedBadge';
 
 const colors = {
@@ -276,7 +276,7 @@ const MOCK_FOLLOWED_USERS = [
 // Unlike ProfilePanel.jsx: no photo upload, no add-playlist affordance, section
 // labels are possessive ("Andrew's Playlists"), and there's a Follow button. ──
 export default function UserProfilePanel() {
-  const { isUserProfileOpen, viewedUsername, closeUserProfile, openPublicPlaylist, openConversation, user, refreshUnreadCount } = useUI();
+  const { isUserProfileOpen, viewedUsername, closeUserProfile, openPublicPlaylist, openConversation, user, refreshUnreadCount, openReport } = useUI();
   const [profile, setProfile] = useState(null);
   const [playlists, setPlaylists] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -431,11 +431,17 @@ export default function UserProfilePanel() {
             {displayName || "Profile"}
           </div>
           {profile && !isOwnProfile ? (
-            <BlockToggleButton
-              blocked={!!profile.is_blocked}
-              pending={blockPending}
-              onPress={() => (profile.is_blocked ? handleUnblock() : setBlockConfirmOpen(true))}
-            />
+            <div style={{ display: "flex", gap: "6px" }}>
+              <ReportButton
+                compact label={`Report @${profile.username}`}
+                onPress={() => openReport({ type: 'user', id: profile.username, username: profile.is_blocked ? null : profile.username })}
+              />
+              <BlockToggleButton
+                blocked={!!profile.is_blocked}
+                pending={blockPending}
+                onPress={() => (profile.is_blocked ? handleUnblock() : setBlockConfirmOpen(true))}
+              />
+            </div>
           ) : (
             <div style={{ width: "28px" }} />
           )}

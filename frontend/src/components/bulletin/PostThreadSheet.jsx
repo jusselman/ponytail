@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { getBulletinReplies, createBulletinReply, deleteBulletinReply } from '../../services/bulletinService';
 import { MAX_REPLY_LENGTH } from '../../constants/bulletinTags';
+import { useUI } from '../../context/UIContext';
 import { SamplePill, colors, kanit, Avatar, VerifiedBadge, FeedPost, XIcon, timeAgo } from './shared';
 
 // ─── Reply thread ─────────────────────────────────────────────────────────────
@@ -21,7 +22,9 @@ const CLOSE_MS = 260;
 const Reply = ({ reply, onDelete, onOpenAuthor }) => {
   const [confirming, setConfirming] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const { openReport } = useUI();
   const { author } = reply;
+  const canReport = !reply.mine && !reply.pending && !reply.sample;
   const clickable = !author.seeded && onOpenAuthor;
 
   const handleDelete = async () => {
@@ -54,6 +57,16 @@ const Reply = ({ reply, onDelete, onOpenAuthor }) => {
         <div style={{ fontSize: "13px", color: colors.text, fontFamily: kanit, lineHeight: 1.45, marginTop: "3px", whiteSpace: "pre-wrap", wordBreak: "break-word" }}>
           {reply.body}
         </div>
+        {canReport && (
+          <div style={{ display: "flex", gap: "12px", marginTop: "4px" }}>
+            <button
+              onClick={() => openReport({ type: 'reply', id: reply.id, username: author.username })}
+              style={{ background: "none", border: "none", padding: 0, cursor: "pointer", fontSize: "11px", fontFamily: kanit, color: colors.muted }}
+            >
+              Report
+            </button>
+          </div>
+        )}
         {reply.mine && !reply.pending && (
           <div style={{ display: "flex", gap: "12px", marginTop: "4px" }}>
             <button onClick={handleDelete} disabled={deleting} style={{

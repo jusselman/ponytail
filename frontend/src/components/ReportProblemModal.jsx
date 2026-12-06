@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { sendProblemReport } from "../services/reportService";
 
 // ─── Colors — matches SettingsPanel.jsx's palette ──────────────────────────────
 const colors = {
@@ -11,14 +12,15 @@ const colors = {
 };
 
 // ─── Report a Problem Modal — rises from the bottom, same sheet treatment as
-// the app's other confirm sheets. Purely cosmetic for now: submitting doesn't
-// send anything anywhere, it just fakes a brief "Submitting..." beat (so the
-// demo feels real) before handing off to SettingsPanel, which shows the
-// ponyMechanic "received" modal. Real submission is future work. ──
+// the app's other confirm sheets. Submitting saves the message to the reports
+// queue (type 'problem', reviewed with backend/scripts/reviewReports.js), then
+// hands off to SettingsPanel, which shows the ponyMechanic "received" modal.
+// Reports about a specific track, post or person use ReportSheet instead. ──
 export default function ReportProblemModal({ isOpen, onCancel, onSubmitted }) {
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState(null);
   const [titleFocused, setTitleFocused] = useState(false);
   const [bodyFocused, setBodyFocused] = useState(false);
 
@@ -29,20 +31,23 @@ export default function ReportProblemModal({ isOpen, onCancel, onSubmitted }) {
     setTitle("");
     setBody("");
     setSubmitting(false);
+    setError(null);
   }, [isOpen]);
 
   const canSubmit = title.trim() && body.trim() && !submitting;
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     if (!canSubmit) return;
     setSubmitting(true);
-    // ── No real request yet — just a believable delay before the "received"
-    // modal takes over. Swap this for an actual API call when the backend
-    // exists. ──
-    setTimeout(() => {
+    setError(null);
+    try {
+      await sendProblemReport({ subject: title.trim(), note: body.trim() });
       setSubmitting(false);
       onSubmitted();
-    }, 700);
+    } catch (err) {
+      setSubmitting(false);
+      setError(err.response?.data?.error || "Couldn't send your report. Check your connection and try again.");
+    }
   };
 
   return (
@@ -142,6 +147,11 @@ export default function ReportProblemModal({ isOpen, onCancel, onSubmitted }) {
           }}
         />
 
+        {error && (
+          <div role="alert" style={{ color: "#ff6b6b", fontSize: "13px", fontFamily: "'Kanit', sans-serif", margin: "0 2px 10px" }}>
+            {error}
+          </div>
+        )}
         <button
           onClick={handleSubmit}
           disabled={!canSubmit}

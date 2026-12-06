@@ -9,6 +9,7 @@ import ProfilePanel from '../components/ProfilePanel';
 import PlaylistPanel from '../components/PlaylistPanel';
 import PublicPlaylistPanel from '../components/PublicPlaylistPanel';
 import MessagesLayer from '../components/MessagesLayer';
+import ReportSheet from '../components/ReportSheet';
 import UploadTrackPanel from '../components/UploadTrackPanel';
 import SongPanel from '../components/SongPanel';
 import { usePlayer } from '../context/PlayerContext';
@@ -625,6 +626,7 @@ useEffect(() => {
 
           {/* ── Read-only viewer for a playlist you don't own ── */}
           <MessagesLayer />
+          <ReportSheet />
           <PublicPlaylistPanel />
 
           {/* ── Playlist Creation / Build Panel ── */}

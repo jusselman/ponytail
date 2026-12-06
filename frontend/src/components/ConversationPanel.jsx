@@ -5,7 +5,7 @@ import { getMessages, sendMessage, markConversationRead } from '../services/mess
 import { searchTracks } from '../services/playlistService';
 import { blockUser, unblockUser } from '../services/blockService';
 import LogoutConfirmModal from './LogoutConfirmModal';
-import { colors, font, UserAvatar, ArtistBadge, separatorTime, BlockToggleButton } from './messages/shared';
+import { colors, font, UserAvatar, ArtistBadge, separatorTime, BlockToggleButton, ReportButton } from './messages/shared';
 
 const POLL_MS = 4000;
 const SEPARATOR_GAP_MS = 15 * 60 * 1000; // show a timestamp when 15+ min pass between messages
@@ -315,7 +315,7 @@ const PickRow = ({ cover, title, subtitle, onTap }) => {
 // profile, when opened with that profile's Message button). Polls every few
 // seconds for new messages while open. ──
 export default function ConversationPanel() {
-  const { activeConversation, closeConversation, refreshUnreadCount } = useUI();
+  const { activeConversation, closeConversation, refreshUnreadCount, openReport } = useUI();
 
   // ── Block state for this thread, iPhone-Messages style. blockedByMe: I
   // blocked them — the thread stays, I can still write, and the header toggle
@@ -615,6 +615,10 @@ export default function ConversationPanel() {
               </div>
               <div style={{ fontSize: "12px", color: colors.muted, fontFamily: font }}>@{otherUser.username}</div>
             </div>
+            <ReportButton
+              compact label="Report this conversation"
+              onPress={() => openReport({ type: 'conversation', id: conversationId, username: blockedByMe ? null : otherUser.username })}
+            />
             <BlockToggleButton
               blocked={blockedByMe}
               pending={blockPending}

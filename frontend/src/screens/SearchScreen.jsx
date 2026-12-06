@@ -7,6 +7,7 @@ import VerifiedBadge from '../components/VerifiedBadge';
 import AppHeader from '../components/AppHeader';
 import InboxButton from '../components/InboxButton';
 import MessagesLayer from '../components/MessagesLayer';
+import ReportSheet from '../components/ReportSheet';
 import MiniPlayer from '../components/MiniPlayer';
 import FooterNav from '../components/FooterNav';
 import { usePlayer } from '../context/PlayerContext';
@@ -2125,6 +2126,7 @@ export default function SearchScreen({ setScreen }) {
 
           {/* ── Direct messages: inbox + open thread ── */}
           <MessagesLayer />
+          <ReportSheet />
 
           {/* ── Read-only viewer for a playlist you don't own ── */}
           <PublicPlaylistPanel />

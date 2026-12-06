@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import { usePlayer, usePlaybackProgress } from '../context/PlayerContext';
 import QueuePanel from './QueuePanel';
+import { useUI } from '../context/UIContext';
 
 const colors = {
   bg: "#222222",
@@ -40,6 +41,7 @@ export default function FullPlayer() {
   const handleCloseQueue = useCallback(() => setIsQueueOpen(false), []);
   const handleOpenQueue = useCallback(() => setIsQueueOpen(true), []);
   const { currentTrack, isPlaying, isPlayerOpen, togglePlay, nextTrack, prevTrack, closePlayer, seekTo } = usePlayer();
+  const { openReport } = useUI();
   const { progress, duration, currentTime } = usePlaybackProgress();
 
   // Progress bar click handler:
@@ -109,7 +111,16 @@ export default function FullPlayer() {
           <div style={{ fontSize: "13px", fontWeight: "600", color: colors.muted, fontFamily: "'Kanit', sans-serif", letterSpacing: "1px", textTransform: "uppercase" }}>
             Now Playing
           </div>
-          <div style={{ width: 36 }} />
+          {/* Report this track (copyright, stolen music, offensive content) */}
+          <button
+            onClick={() => openReport({ type: 'track', title: currentTrack.title, artist: currentTrack.artist })}
+            aria-label="Report this track" title="Report this track"
+            style={{ background: "none", border: "none", cursor: "pointer", padding: "6px", width: 36, display: "flex", justifyContent: "center" }}
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M5 21V4m0 0h11l-2 4 2 4H5" stroke={colors.muted} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </button>
         </div>
 
         {/* ── Album art ── */}

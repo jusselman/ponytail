@@ -4,7 +4,7 @@ A running list of every known security and privacy risk in Ponytail: what it is,
 
 **Current priority:** while Ponytail is an investor demo, fix the risks a person could see or run into while using the app first ("Visible in demo: Yes"). Risks that only matter once real users, real money or a public server are involved stay open here until we come back for them.
 
-**Last updated:** 2026-11-25 (upload clean-up, photo metadata, random filenames)
+**Last updated:** 2026-12-04 (reports, suspensions, deleted-account tokens)
 
 ## How to read this
 
@@ -60,7 +60,7 @@ A running list of every known security and privacy risk in Ponytail: what it is,
 | SR-44 | Logging out leaves the music playing, and the next person inherits the queue and recent plays | Yes | Medium | Fixed |
 | SR-45 | "Loved" albums and the saved card belong to the device, not the account | Yes | Medium | Fixed |
 | SR-46 | Logging out doesn't clear all of the previous account's in-app data | Yes | Low | Fixed |
-| SR-47 | A deleted account's login token keeps working | No | Medium | Open |
+| SR-47 | A deleted account's login token keeps working | No | Medium | Fixed |
 | SR-48 | An expired or rejected session isn't noticed by the app | No | Low | Open |
 | SR-49 | The login token is read from storage in a dozen places | No | Low | Open |
 | SR-50 | Token signing: algorithm not pinned, secret not managed | No | Low | Open |
@@ -242,6 +242,7 @@ The original item 4 is SR-11 above. Reviewing it found three problems that show 
 - **Fix:** one `resetSession()` in the UI context that returns every per-account value to its starting state, called from `endSession` alongside SR-44's player reset.
 
 ### SR-47: A deleted account's token keeps working
+- **Fixed 2026-12-04:** see the Fixed table below.
 - **What:** `requireAuth` only checks the token's signature and expiry, not that the account still exists. After an account is deleted, its token still passes for up to 7 days; most routes then fail, and some would try to save rows for an account that no longer exists.
 - **Where:** `middleware/authMiddleware.js`; `PUT /api/auth/update-profile` checks tokens itself.
 - **Fix:** comes with SR-11 step 1: `requireAuth` looks up the account and its `token_version`, so a deleted account (or a revoked token) is refused with 401. Move `update-profile` onto `requireAuth`.
@@ -421,6 +422,7 @@ Turn on Dependabot or `npm audit` in CI, keep personal data out of logs, add err
 | SR-13 | The sign-in check loaded the whole user row with `SELECT *`, including `password_hash`, and passed it on as the signed-in user, so one careless `res.json(user)` would have leaked the hash. | No `SELECT * FROM users` remains (the other two left with Google sign-in). Sign-in selects only the columns it needs and drops the hash after checking it, so the signed-in user never carries it. A server-wide JSON rule (`json replacer` in `index.js`) also removes any `password_hash` field from every response, however deeply nested. Checked: the other `RETURNING *` queries (messages, claims) go through field-picking functions; no route returns other users' emails or the hash; anonymous tippers stay hidden. | `backend/src/config/passport.js`, `backend/src/index.js` |
 | SR-61, SR-62 | A right-to-left override plus "daehoidaR" passed the reserved-name check but displayed as "Radiohead"; names made of blank-looking characters could look empty or identical; and names, places, playlist and track titles and descriptions had no length limit. | Every request's text is cleaned on arrival (`cleanRequestBody` in `index.js`, and in `verifyUploads` for upload forms): direction overrides, control codes and hidden tag characters removed, line breaks and emoji joiners kept, passwords never changed. Names and titles are also flattened to one line, stripped of blank-looking filler and capped: display/artist name 50, location 100, playlist title 100, description 500, track title and album 150; the app's boxes have the same limits. Tested: the disguised name is stored and shown as plain "daehoidaR"; a filler-only name falls back to the username; a 10,000-character name is cut to 50; emoji and line breaks in descriptions survive; a password with odd characters still signs in exactly as typed. | `backend/src/utils/cleanText.js`, `index.js`, `utils/uploads.js`, `controllers/authController.js`, `routes/authRoutes.js`, `controllers/playlistController.js`; `maxLength` in `MusicianOnboardingScreen.jsx`, `EditProfilePanel.jsx`, `PlaylistPanel.jsx`, `UploadTrackPanel.jsx`, `SongPanel.jsx` |
 | SR-08 | A reserved name was only rejected at the last signup step, in a browser `alert()`. | The name step checks with the server before moving on and shows an in-app notice sheet. | `POST /api/auth/check-artist-name`, `MusicianOnboardingScreen.jsx`, `components/PonytailNotice.jsx` |
+| SR-47 | A deleted account's login token kept working until it expired (7 days). | `requireAuth` now looks the account up on every request: a deleted account gets 401, a suspended one 403. Sign-in refuses suspended accounts once the password is checked. Added with reporting and suspensions (migration 024, `scripts/reviewReports.js`). | `middleware/authMiddleware.js`, `controllers/authController.js`, `config/passport.js` |
 | SR-14 | Deleting an account cleared only the owner on the artist's tracks, so their music stayed live in the catalog, and left their audio, covers, playlist covers and post photos on disk. Replaced avatars and playlist covers, deleted playlists' covers and re-uploaded tracks' old files also piled up. | Account deletion removes the user's uploaded tracks (and other users' playlist entries for them) in the same transaction, then every file the account owned. Replacing or deleting an avatar, playlist cover, track cover or re-uploaded track removes the old file, only after the save succeeds. `scripts/sweepOrphanUploads.js` reports or deletes files no row points to. | `routes/authRoutes.js`, `controllers/playlistController.js`, `utils/uploads.js`, `scripts/sweepOrphanUploads.js` |
 | SR-15 | Images were saved exactly as uploaded, keeping EXIF metadata (camera, time taken, possibly GPS location). 12 of the 22 images in `assets/uploads` carried it. | `verifyUploads` re-encodes every image with `sharp` before any route sees it: metadata dropped, phone photos turned upright, longest side capped at 2048px, oversized images refused, files that don't decode rejected. `scripts/stripImageMetadata.js` cleans images uploaded before the fix. | `utils/uploads.js`, `scripts/stripImageMetadata.js` |
 

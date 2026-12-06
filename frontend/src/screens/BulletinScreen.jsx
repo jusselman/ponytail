@@ -9,6 +9,7 @@ import ProfilePanel from '../components/ProfilePanel';
 import UserProfilePanel from '../components/UserProfilePanel';
 import PublicPlaylistPanel from '../components/PublicPlaylistPanel';
 import MessagesLayer from '../components/MessagesLayer';
+import ReportSheet from '../components/ReportSheet';
 import ComposePostPanel from '../components/bulletin/ComposePostPanel';
 import PostThreadSheet from '../components/bulletin/PostThreadSheet';
 import { FeedPost, Avatar, PhotoIcon, NoteIcon, colors as bulletinColors } from '../components/bulletin/shared';
@@ -304,6 +305,7 @@ export default function BulletinScreen({ setScreen }) {
 
           {/* ── Read-only viewer for a playlist you don't own ── */}
           <MessagesLayer />
+          <ReportSheet />
           <PublicPlaylistPanel />
 
         </div>

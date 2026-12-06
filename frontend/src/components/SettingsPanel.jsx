@@ -215,8 +215,8 @@ export default function SettingsPanel() {
   const [isAboutOpen, setIsAboutOpen] = useState(false);
   const [isHelpCenterOpen, setIsHelpCenterOpen] = useState(false);
   const [isLogoutConfirmOpen, setIsLogoutConfirmOpen] = useState(false);
-  // ── Report a Problem is cosmetic for now (see ReportProblemModal) — submit
-  // just fakes a delay, then hands off to the "received" confirmation below. ──
+  // ── Report a Problem sends to the reports queue (see ReportProblemModal),
+  // then hands off to the "received" confirmation below. ──
   const [isReportOpen, setIsReportOpen] = useState(false);
   const [isReportReceivedOpen, setIsReportReceivedOpen] = useState(false);
   // ── Change Password also asks "are you sure?" first, same as logout/delete,
@@ -479,8 +479,8 @@ export default function SettingsPanel() {
         onClose={() => setIsAboutOpen(false)}
       />
 
-      {/* Report a Problem — cosmetic submit flow (see ReportProblemModal); a
-      "successful" submit closes this and opens the ponyMechanic confirmation. */}
+      {/* Report a Problem (see ReportProblemModal); a successful submit
+      closes this and opens the ponyMechanic confirmation. */}
       <ReportProblemModal
         isOpen={isReportOpen}
         onCancel={() => setIsReportOpen(false)}

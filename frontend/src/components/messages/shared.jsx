@@ -95,6 +95,26 @@ export const previewText = (msg) => {
   return prefix;
 };
 
+// ─── Report — a flag pill next to Block in the conversation header and on
+// profiles. Opens ReportSheet via openReport from UIContext. ──
+export const ReportButton = ({ onPress, label = "Report", compact = false }) => (
+  <button
+    onClick={onPress}
+    aria-label={label}
+    title={label}
+    style={{
+      display: "flex", alignItems: "center", gap: "5px", flexShrink: 0,
+      padding: compact ? "5px" : "5px 10px", borderRadius: "14px",
+      border: `1.5px solid ${colors.border}`, backgroundColor: "transparent", cursor: "pointer",
+    }}
+  >
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M5 21V4m0 0h11l-2 4 2 4H5" stroke="#aaaaaa" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+    {!compact && <span style={{ fontSize: "11px", fontWeight: "600", color: "#aaaaaa", fontFamily: font }}>Report</span>}
+  </button>
+);
+
 // ─── Block / Unblock toggle — one button whose icon and label flip with the
 // state: a red circle-slash "Block" while not blocked, a teal "Unblock" once
 // blocked. Used in the conversation header and on profiles. ──

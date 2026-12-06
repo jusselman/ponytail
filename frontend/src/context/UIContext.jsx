@@ -97,6 +97,12 @@ export function UIProvider({ children, setScreen, screen }) {
   const openTip = useCallback((target) => setTipTarget(target), []);
   const closeTip = useCallback(() => setTipTarget(null), []);
 
+  // ── Reporting. reportTarget is what's being reported (see
+  // components/ReportSheet.jsx); ReportSheet slides up while it is set. ──
+  const [reportTarget, setReportTarget] = useState(null);
+  const openReport = useCallback((target) => setReportTarget(target), []);
+  const closeReport = useCallback(() => setReportTarget(null), []);
+
   // ── Direct messages. The inbox (list of threads) and an open conversation are
   // separate panels so a thread opened from someone's profile doesn't need the
   // inbox underneath it. `activeConversation` is { id, otherUser }. ──
@@ -144,6 +150,7 @@ export function UIProvider({ children, setScreen, screen }) {
     setIsPublicPlaylistOpen(false);
     setViewedPlaylistId(null);
     setTipTarget(null);
+    setReportTarget(null);
     setIsInboxOpen(false);
     setActiveConversation(null);
     setUnreadMessageCount(0);
@@ -210,6 +217,7 @@ export function UIProvider({ children, setScreen, screen }) {
       activeConversation, openConversation, closeConversation,
       unreadMessageCount, refreshUnreadCount,
       tipTarget, openTip, closeTip,
+      reportTarget, openReport, closeReport,
       resetSession,
       endSession, signedOutNotice, clearSignedOutNotice: () => setSignedOutNotice(null),
       setScreen,
