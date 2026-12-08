@@ -16,7 +16,7 @@ export const colors = {
   tealGlow: "rgba(93,235,215,0.15)",
   text: "#ffffff",
   textSecondary: "#aaaaaa",
-  muted: "#666666",
+  muted: "#999999",
   border: "rgba(255,255,255,0.07)",
   gold: "#f5cf00",
   danger: "#ff6b6b",

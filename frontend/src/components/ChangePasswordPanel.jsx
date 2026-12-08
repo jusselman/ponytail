@@ -7,7 +7,7 @@ const colors = {
   inputBg: "#2c2c2c",
   teal: "#5DEBD7",
   text: "#ffffff",
-  muted: "#888888",
+  muted: "#999999",
   border: "rgba(255,255,255,0.07)",
 };
 

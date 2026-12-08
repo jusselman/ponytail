@@ -225,7 +225,7 @@ export default function BulletinScreen({ setScreen }) {
           <AppHeader user={user} />
 
           {/* ── Scrollable feed ── */}
-          <div
+          <div id="main-content" role="main" tabIndex={-1}
             ref={scrollRef}
             onScroll={handleScroll}
             style={{

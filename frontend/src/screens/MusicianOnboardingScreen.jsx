@@ -15,7 +15,7 @@ const colors = {
   tealGlow: "rgba(93,235,215,0.15)",
   gold: "#f5cf00",
   text: "#ffffff",
-  muted: "#888888",
+  muted: "#999999",
   inputBg: "#2c2c2c",
   bgCard: "#2a2a2a",
 };

@@ -25,7 +25,7 @@ const colors = {
   teal: "#5DEBD7",
   text: "#ffffff",
   textSecondary: "#aaaaaa",
-  muted: "#666666",
+  muted: "#999999",
   danger: "#ff6b6b",
   needle: "#ff3b30",
   border: "rgba(255,255,255,0.07)",

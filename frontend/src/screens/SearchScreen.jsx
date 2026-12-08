@@ -29,7 +29,7 @@ const colors = {
   tealGlow: "rgba(93,235,215,0.15)",
   text: "#ffffff",
   textSecondary: "#aaaaaa",
-  muted: "#666666",
+  muted: "#999999",
   border: "rgba(255,255,255,0.07)",
   gold: "#f5cf00",
 };
@@ -2072,7 +2072,7 @@ export default function SearchScreen({ setScreen }) {
   </div>
 </div>
           {/* ── Tab content ── */}
-          <div style={{
+          <div id="main-content" role="main" tabIndex={-1} style={{
             flex: 1,
             overflowY: activeTab === "search" ? "auto" : "hidden",
             overflowX: "hidden", paddingTop: "16px",

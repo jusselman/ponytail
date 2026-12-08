@@ -9,6 +9,10 @@ import MyMusicScreen from './src/screens/MyMusicScreen';
 import RadioScreen from './src/screens/RadioScreen';
 import BulletinScreen from './src/screens/BulletinScreen';
 import { UIProvider } from './src/context/UIContext';
+import { A11yGlobalStyles, SkipLink } from './src/components/A11yGlobal';
+
+// Screens with a header worth skipping past (see components/A11yGlobal.jsx)
+const SKIPPABLE = ['home', 'search', 'mymusic', 'radio', 'bulletin'];
 
 export default function App() {
   const [screen, setScreen] = useState("login");
@@ -16,6 +20,8 @@ export default function App() {
 return (
   <PlayerProvider>
     <UIProvider setScreen={setScreen} screen={screen}>
+      <A11yGlobalStyles />
+      {SKIPPABLE.includes(screen) && <SkipLink />}
       {screen === "login" && <AuthScreen setScreen={setScreen} />}
       {screen === "onboarding" && <OnboardingScreen setScreen={setScreen} />}
       {screen === "musician-onboarding" && <MusicianOnboardingScreen setScreen={setScreen} />}

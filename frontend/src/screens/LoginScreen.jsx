@@ -12,7 +12,7 @@ const colors = {
   teal: "#5DEBD7",
   tealDark: "#3ecfba",
   text: "#ffffff",
-  muted: "#888888",
+  muted: "#999999",
   border: "#444444",
   inputBg: "#2c2c2c",
 };

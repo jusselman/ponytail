@@ -13,7 +13,7 @@ const colors = {
   tealDark: "#3ecfba",
   tealGlow: "rgba(93,235,215,0.15)",
   text: "#ffffff",
-  muted: "#888888",
+  muted: "#999999",
   inputBg: "#2c2c2c",
 };
 

@@ -28,7 +28,7 @@ const colors = {
   gold: "#f5cf00",
   text: "#ffffff",
   textSecondary: "#aaaaaa",
-  muted: "#666666",
+  muted: "#999999",
   border: "rgba(255,255,255,0.07)",
 };
 const kanit = "'Kanit', sans-serif";

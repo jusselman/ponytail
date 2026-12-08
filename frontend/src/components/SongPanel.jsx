@@ -9,7 +9,7 @@ const colors = {
   tealDark: "#3ecfba",
   tealGlow: "rgba(93,235,215,0.15)",
   text: "#ffffff",
-  muted: "#666666",
+  muted: "#999999",
   border: "rgba(255,255,255,0.07)",
   danger: "#ff6b6b",
 };
