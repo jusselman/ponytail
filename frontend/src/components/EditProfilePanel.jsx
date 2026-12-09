@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { getMe, updateProfile } from "../services/authService";
 import { useUI } from "../context/UIContext";
 import { GENRE_LIST, MOOD_LIST } from "../constants/musicTags";
+import { pressable } from '../utils/a11y';
 
 // ─── Colors — matches SettingsPanel.jsx's palette ──────────────────────────────
 const colors = {
@@ -41,6 +42,7 @@ const PonytailInput = (props) => {
   const [focused, setFocused] = useState(false);
   return (
     <input
+      aria-label={props.placeholder}
       {...props}
       onFocus={() => setFocused(true)}
       onBlur={() => setFocused(false)}
@@ -82,7 +84,7 @@ const GenrePicker = ({ options, selected, onSelect }) => {
           return (
             <div
               key={genre}
-              onClick={() => onSelect(isSelected ? null : genre)}
+              {...pressable(() => onSelect(isSelected ? null : genre))}
               style={{
                 padding: "7px 14px", borderRadius: "20px",
                 background: isSelected
@@ -139,7 +141,7 @@ const MoodPicker = ({ mood, setMood }) => {
           {filtered.length > 0 ? filtered.map(m => (
             <div
               key={m}
-              onClick={() => handleSelect(m)}
+              {...pressable(() => handleSelect(m))}
               style={{
                 padding: "10px 12px", borderRadius: "10px", marginBottom: "6px",
                 backgroundColor: mood === m ? colors.tealGlow : colors.bgCard,
@@ -270,7 +272,7 @@ export default function EditProfilePanel({ isOpen, onClose }) {
         display: "flex", alignItems: "center", gap: "12px",
         flexShrink: 0,
       }}>
-        <button
+        <button aria-label="Back"
           onClick={onClose}
           style={{ background: "none", border: "none", cursor: "pointer", padding: "4px", display: "flex" }}
         >

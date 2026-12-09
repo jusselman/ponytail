@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { SUPPORT_EMAIL } from "../constants/legal";
 import CrisisResources from "./CrisisResources";
+import { pressable } from '../utils/a11y';
 
 // ─── Colors — matches SettingsPanel.jsx / EditProfilePanel.jsx's palette ───────
 const colors = {
@@ -131,7 +132,7 @@ const FAQItem = ({ q, a }) => {
   return (
     <div style={{ borderBottom: `1px solid ${colors.border}` }}>
       <div
-        onClick={() => setOpen(o => !o)}
+        {...pressable(() => setOpen(o => !o))}
         style={{
           display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px",
           padding: "14px 4px", cursor: "pointer",
@@ -179,7 +180,7 @@ export default function HelpCenterPanel({ isOpen, onClose }) {
         display: "flex", alignItems: "center", gap: "12px",
         flexShrink: 0,
       }}>
-        <button
+        <button aria-label="Back"
           onClick={onClose}
           style={{ background: "none", border: "none", cursor: "pointer", padding: "4px", display: "flex" }}
         >

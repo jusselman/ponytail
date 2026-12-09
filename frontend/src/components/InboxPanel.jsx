@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import { useUI } from '../context/UIContext';
 import { getConversations } from '../services/messageService';
 import { colors, font, UserAvatar, ArtistBadge, ChatIcon, shortTime, previewText } from './messages/shared';
+import { pressable } from '../utils/a11y';
 
 const ChevronDown = () => (
   <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
@@ -17,7 +18,7 @@ const ConversationRow = ({ convo, onTap }) => {
 
   return (
     <div
-      onClick={() => onTap(convo)}
+      {...pressable(() => onTap(convo))}
       onMouseEnter={() => setHover(true)}
       onMouseLeave={() => setHover(false)}
       style={{
@@ -119,7 +120,7 @@ export default function InboxPanel() {
           display: "flex", alignItems: "center", justifyContent: "space-between",
           borderBottom: `1px solid ${colors.border}`, flexShrink: 0,
         }}>
-          <button onClick={closeInbox} style={{ background: "none", border: "none", cursor: "pointer", padding: "4px", display: "flex" }}>
+          <button aria-label="Close messages" onClick={closeInbox} style={{ background: "none", border: "none", cursor: "pointer", padding: "4px", display: "flex" }}>
             <ChevronDown />
           </button>
           <div style={{ fontSize: "14px", fontWeight: "600", color: colors.text, fontFamily: font, letterSpacing: "0.3px" }}>

@@ -5,6 +5,7 @@ import { tagsFor, TAG_HINTS, TAG_FIELDS, MAX_POST_LENGTH, tagColor } from '../..
 import {
   colors, kanit, Avatar, TagPill, MusicCard, PostDetails, XIcon, PhotoIcon, NoteIcon, DiscIcon,
 } from './shared';
+import { pressable } from '../../utils/a11y';
 
 // ─── New Post panel ───────────────────────────────────────────────────────────
 // Slides up over the Bulletin when the composer bar is tapped, and slides back
@@ -77,7 +78,7 @@ const TagField = ({ field, value, onChange, invalid, accent }) => {
   return (
     <div>
       <div style={fieldLabel}>{field.label}{field.required && " *"}</div>
-      <input
+      <input aria-label={field.label || field.placeholder}
         type={field.type === "date" ? "date" : "text"}
         inputMode={field.type === "money" ? "numeric" : field.type === "url" ? "url" : undefined}
         value={value || ""}
@@ -147,12 +148,12 @@ const MusicPicker = ({ open, onPick, onClose }) => {
         </div>
         <div style={{ padding: "12px 20px 10px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           <div style={{ fontSize: "15px", fontWeight: "600", color: colors.text, fontFamily: kanit }}>Add music</div>
-          <button onClick={onClose} style={{ background: "none", border: "none", cursor: "pointer", padding: "4px", display: "flex" }}>
+          <button aria-label="Close" onClick={onClose} style={{ background: "none", border: "none", cursor: "pointer", padding: "4px", display: "flex" }}>
             <XIcon size={18} />
           </button>
         </div>
         <div style={{ padding: "0 20px 10px" }}>
-          <input
+          <input aria-label="Search songs, albums, artists"
             ref={inputRef}
             value={query}
             onChange={e => setQuery(e.target.value)}
@@ -175,7 +176,7 @@ const MusicPicker = ({ open, onPick, onClose }) => {
           {results.map((r, i) => (
             <div
               key={`${r.type}-${r.artist}-${r.name}-${i}`}
-              onClick={() => pick(r)}
+              {...pressable(() => pick(r))}
               style={{ display: "flex", alignItems: "center", gap: "12px", padding: "8px", borderRadius: "12px", cursor: "pointer" }}
               onMouseEnter={e => { e.currentTarget.style.backgroundColor = "rgba(255,255,255,0.05)"; }}
               onMouseLeave={e => { e.currentTarget.style.backgroundColor = "transparent"; }}
@@ -322,7 +323,7 @@ export default function ComposePostPanel({ user, onClose, onPosted }) {
           padding: "14px 16px", display: "flex", alignItems: "center", justifyContent: "space-between",
           borderBottom: `1px solid ${colors.border}`, flexShrink: 0,
         }}>
-          <button onClick={requestClose} style={{ background: "none", border: "none", cursor: "pointer", padding: "4px", display: "flex", width: "60px" }}>
+          <button aria-label="Close" onClick={requestClose} style={{ background: "none", border: "none", cursor: "pointer", padding: "4px", display: "flex", width: "60px" }}>
             <XIcon />
           </button>
           <div style={{ fontSize: "14px", fontWeight: "600", color: colors.text, fontFamily: kanit }}>New Post</div>
@@ -376,7 +377,7 @@ export default function ComposePostPanel({ user, onClose, onPosted }) {
 
           {/* Text */}
           <div style={{ marginTop: "16px", position: "relative" }}>
-            <textarea
+            <textarea aria-label="Post text"
               ref={textRef}
               value={body}
               onChange={e => { setBody(e.target.value); setError(null); }}
@@ -426,7 +427,7 @@ export default function ComposePostPanel({ user, onClose, onPosted }) {
           {image && (
             <div style={{ marginTop: "14px", position: "relative", borderRadius: "12px", overflow: "hidden" }}>
               <img src={image.previewUrl} alt="" style={{ width: "100%", maxHeight: "260px", objectFit: "cover", display: "block" }} />
-              <button onClick={() => setImage(null)} style={{
+              <button aria-label="Remove photo" onClick={() => setImage(null)} style={{
                 position: "absolute", top: "8px", right: "8px", width: 28, height: 28, borderRadius: "50%",
                 backgroundColor: "rgba(0,0,0,0.65)", border: "none", cursor: "pointer",
                 display: "flex", alignItems: "center", justifyContent: "center",
@@ -452,11 +453,11 @@ export default function ComposePostPanel({ user, onClose, onPosted }) {
           borderTop: `1px solid ${colors.border}`, backgroundColor: colors.bg,
         }}>
           <input ref={fileRef} type="file" accept={IMAGE_TYPES.join(",")} onChange={pickImage} style={{ display: "none" }} />
-          <button onClick={() => fileRef.current?.click()} style={toolBtn(Boolean(image))}>
+          <button aria-label="Add a photo" onClick={() => fileRef.current?.click()} style={toolBtn(Boolean(image))}>
             <PhotoIcon size={16} color={image ? colors.teal : colors.textSecondary} />
             {image ? "Change photo" : "Photo"}
           </button>
-          <button onClick={() => setPickerOpen(true)} style={toolBtn(Boolean(music))}>
+          <button aria-label="Attach music" onClick={() => setPickerOpen(true)} style={toolBtn(Boolean(music))}>
             <NoteIcon size={16} color={music ? colors.teal : colors.textSecondary} />
             {music ? "Change music" : "Music"}
           </button>

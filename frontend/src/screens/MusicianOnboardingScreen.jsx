@@ -6,6 +6,7 @@ import PonytailNotice, { NameTakenIcon } from '../components/PonytailNotice';
 import { searchCities } from '../services/placesService';
 import PonyMoodBg from '../assets/images/PonyMood.png';
 import PonyRockBg from '../assets/images/PonyRock.png';
+import { pressable } from '../utils/a11y';
 
 // ─── Colors — matches OnboardingScreen.jsx's palette ──────────────────────────
 const colors = {
@@ -127,8 +128,18 @@ const NextButton = ({ onPress, label = "Next", disabled = false }) => {
 };
 
 // ─── Reusable Input ───────────────────────────────────────────────────────────
+// Screen-reader names for the inputs below (placeholders like an example email
+// address make poor labels)
+const INPUT_LABELS = {
+  email: "Email address", password: "Password", username: "Username",
+  artistName: "Artist or band name", location: "City",
+  genreSearch: "Search genres", subgenreSearch: "Search subgenres", moodSearch: "Search moods",
+  soundDescription: "A few words about your sound",
+};
+
 const PonytailInput = ({ name, focused, onFocus, onBlur, style, ...props }) => (
   <input
+    aria-label={props["aria-label"] ?? INPUT_LABELS[name] ?? props.placeholder}
     style={{
       width: "100%",
       padding: "14px 16px",
@@ -219,14 +230,14 @@ const PasswordStep = ({ password, setPassword, onNext }) => {
       <div style={{ fontSize: "22px", fontWeight: "600", color: colors.text, fontFamily: "'Kanit', sans-serif", marginBottom: "12px", letterSpacing: "-0.2px", lineHeight: 1.3 }}>
         Enter a password:
       </div>
-      <input style={inputStyle("password")} placeholder="" type="password" value={password}
+      <input aria-label="Password" style={inputStyle("password")} placeholder="" type="password" value={password}
         onChange={e => { setPassword(e.target.value); setError(null); }}
         onFocus={() => setFocused("password")} onBlur={() => setFocused(null)} />
 
       <div style={{ fontSize: "22px", fontWeight: "600", color: colors.text, fontFamily: "'Kanit', sans-serif", marginBottom: "12px", marginTop: "28px", letterSpacing: "-0.2px", lineHeight: 1.3 }}>
         One more time:
       </div>
-      <input style={inputStyle("confirm")} placeholder="" type="password" value={confirm}
+      <input aria-label="Confirm password" style={inputStyle("confirm")} placeholder="" type="password" value={confirm}
         onChange={e => { setConfirm(e.target.value); setError(null); }}
         onFocus={() => setFocused("confirm")} onBlur={() => setFocused(null)} />
 
@@ -418,7 +429,7 @@ const GenreChipGrid = ({ genres, selected, onSelect }) => (
       return (
         <div
           key={genre}
-          onClick={() => onSelect(isSelected ? null : genre)}
+          {...pressable(() => onSelect(isSelected ? null : genre))}
           style={{
             padding: "8px 16px", borderRadius: "20px",
             background: isSelected
@@ -569,7 +580,7 @@ const MoodStep = ({ mood, setMood, onNext }) => {
           {filtered.length > 0 ? filtered.map(m => (
             <div
               key={m}
-              onClick={() => handleSelect(m)}
+              {...pressable(() => handleSelect(m))}
               style={{
                 padding: "12px 14px", borderRadius: "10px", marginBottom: "6px",
                 backgroundColor: mood === m ? colors.tealGlow : colors.bgCard,

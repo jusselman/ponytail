@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { getPlaylistDetail, followPlaylist, unfollowPlaylist } from '../services/playlistService';
 import { usePlayer } from '../context/PlayerContext';
 import { useUI } from '../context/UIContext';
+import { pressable } from '../utils/a11y';
 
 const colors = {
   bg: "#222222",
@@ -77,7 +78,7 @@ const FollowButton = ({ following, pending, onToggle }) => (
 // ─── A single read-only track row — no remove/drag, just tap-to-play ──
 const TrackRow = ({ track, index, isCurrent, onTap }) => (
   <div
-    onClick={onTap}
+    {...pressable(onTap)}
     style={{
       display: "flex", alignItems: "center", gap: "10px",
       padding: "8px 6px", cursor: "pointer",
@@ -236,7 +237,7 @@ export default function PublicPlaylistPanel() {
           borderBottom: `1px solid ${colors.border}`,
           flexShrink: 0,
         }}>
-          <button
+          <button aria-label="Close"
             onClick={closePublicPlaylist}
             style={{ background: "none", border: "none", cursor: "pointer", padding: "4px", display: "flex" }}
           >
@@ -338,7 +339,7 @@ export default function PublicPlaylistPanel() {
                   )}
                 </button>
 
-                <button
+                <button aria-label="Shuffle"
                   onClick={handleShuffle}
                   disabled={tracks.length === 0}
                   style={{

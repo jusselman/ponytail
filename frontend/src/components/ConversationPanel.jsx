@@ -6,6 +6,7 @@ import { searchTracks } from '../services/playlistService';
 import { blockUser, unblockUser } from '../services/blockService';
 import LogoutConfirmModal from './LogoutConfirmModal';
 import { colors, font, UserAvatar, ArtistBadge, separatorTime, BlockToggleButton, ReportButton } from './messages/shared';
+import { pressable } from '../utils/a11y';
 
 const POLL_MS = 4000;
 const SEPARATOR_GAP_MS = 15 * 60 * 1000; // show a timestamp when 15+ min pass between messages
@@ -64,7 +65,7 @@ const TrackCard = ({ track, mine }) => {
 
   return (
     <div
-      onClick={() => playTrack(track, [track], 0)}
+      {...pressable(() => playTrack(track, [track], 0))}
       style={{
         display: "flex", alignItems: "center", gap: "10px",
         padding: "8px", borderRadius: "14px", cursor: "pointer",
@@ -96,7 +97,7 @@ const PlaylistCard = ({ playlist, mine }) => {
   const { openPublicPlaylist } = useUI();
   return (
     <div
-      onClick={() => openPublicPlaylist(playlist.id)}
+      {...pressable(() => openPublicPlaylist(playlist.id))}
       style={{
         display: "flex", alignItems: "center", gap: "10px",
         padding: "8px", borderRadius: "14px", cursor: "pointer",
@@ -211,7 +212,7 @@ const AttachSheet = ({ open, onClose, onPick }) => {
         </div>
         <div style={{ padding: "12px 20px 10px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           <div style={{ fontSize: "15px", fontWeight: "600", color: colors.text, fontFamily: font }}>Share music</div>
-          <button onClick={onClose} style={{ background: "none", border: "none", cursor: "pointer", padding: "4px", display: "flex" }}>
+          <button aria-label="Close" onClick={onClose} style={{ background: "none", border: "none", cursor: "pointer", padding: "4px", display: "flex" }}>
             <CloseIcon size={18} />
           </button>
         </div>
@@ -238,7 +239,7 @@ const AttachSheet = ({ open, onClose, onPick }) => {
         {tab === "tracks" ? (
           <>
             <div style={{ padding: "0 20px 10px" }}>
-              <input
+              <input aria-label="Search songs, artists, albums"
                 value={query}
                 onChange={e => setQuery(e.target.value)}
                 placeholder="Search songs, artists, albums"
@@ -294,7 +295,7 @@ const PickRow = ({ cover, title, subtitle, onTap }) => {
   const [hover, setHover] = useState(false);
   return (
     <div
-      onClick={onTap}
+      {...pressable(onTap)}
       onMouseEnter={() => setHover(true)}
       onMouseLeave={() => setHover(false)}
       style={{
@@ -600,7 +601,7 @@ export default function ConversationPanel() {
         padding: "14px 16px", display: "flex", alignItems: "center", gap: "10px",
         borderBottom: `1px solid ${colors.border}`, flexShrink: 0,
       }}>
-        <button onClick={closeConversation} style={{ background: "none", border: "none", cursor: "pointer", padding: "4px", display: "flex" }}>
+        <button aria-label="Back to inbox" onClick={closeConversation} style={{ background: "none", border: "none", cursor: "pointer", padding: "4px", display: "flex" }}>
           <ChevronLeft />
         </button>
         {otherUser && (
@@ -709,7 +710,7 @@ export default function ConversationPanel() {
                 : pendingAttachment.preview.title}
             </div>
           </div>
-          <button onClick={() => setPendingAttachment(null)} style={{ background: "none", border: "none", cursor: "pointer", padding: "4px", display: "flex" }}>
+          <button aria-label="Remove attachment" onClick={() => setPendingAttachment(null)} style={{ background: "none", border: "none", cursor: "pointer", padding: "4px", display: "flex" }}>
             <CloseIcon />
           </button>
         </div>
@@ -727,7 +728,7 @@ export default function ConversationPanel() {
         >
           <MusicPlusIcon />
         </button>
-        <textarea
+        <textarea aria-label="Message"
           ref={inputRef}
           value={draft}
           onChange={e => { setDraft(e.target.value); autoGrow(); }}

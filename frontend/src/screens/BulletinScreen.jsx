@@ -14,6 +14,7 @@ import ComposePostPanel from '../components/bulletin/ComposePostPanel';
 import PostThreadSheet from '../components/bulletin/PostThreadSheet';
 import { FeedPost, Avatar, PhotoIcon, NoteIcon, colors as bulletinColors } from '../components/bulletin/shared';
 import { useUI } from '../context/UIContext';
+import { pressable } from '../utils/a11y';
 
 // ─── Colors ───────────────────────────────────────────────────────────────────
 const colors = {
@@ -36,7 +37,7 @@ const ComposerBar = ({ user, onOpen }) => {
   const name = user?.display_name || user?.username || "You";
   return (
     <div
-      onClick={onOpen}
+      {...pressable(onOpen)}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       style={{

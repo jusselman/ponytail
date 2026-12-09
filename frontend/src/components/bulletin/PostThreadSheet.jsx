@@ -3,6 +3,7 @@ import { getBulletinReplies, createBulletinReply, deleteBulletinReply } from '..
 import { MAX_REPLY_LENGTH } from '../../constants/bulletinTags';
 import { useUI } from '../../context/UIContext';
 import { SamplePill, colors, kanit, Avatar, VerifiedBadge, FeedPost, XIcon, timeAgo } from './shared';
+import { pressable } from '../../utils/a11y';
 
 // ─── Reply thread ─────────────────────────────────────────────────────────────
 // Slides up when a post (or its comment button) is tapped: the post at the
@@ -42,7 +43,7 @@ const Reply = ({ reply, onDelete, onOpenAuthor }) => {
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ display: "flex", alignItems: "center", gap: "5px", flexWrap: "wrap" }}>
           <span
-            onClick={clickable ? () => onOpenAuthor(author, reply.mine) : undefined}
+            {...pressable(clickable ? () => onOpenAuthor(author, reply.mine) : undefined)}
             style={{ fontSize: "12.5px", fontWeight: "700", color: colors.text, fontFamily: kanit, cursor: clickable ? "pointer" : "default" }}
           >
             {author.name}
@@ -206,7 +207,7 @@ export default function PostThreadSheet({ post, user, onClose, onPostChange, onT
         }}>
           <div style={{ width: "26px" }} />
           <div style={{ fontSize: "14px", fontWeight: "600", color: colors.text, fontFamily: kanit }}>Post</div>
-          <button onClick={close} style={{ background: "none", border: "none", cursor: "pointer", padding: "4px", display: "flex", width: "26px", justifyContent: "flex-end" }}>
+          <button aria-label="Close" onClick={close} style={{ background: "none", border: "none", cursor: "pointer", padding: "4px", display: "flex", width: "26px", justifyContent: "flex-end" }}>
             <XIcon />
           </button>
         </div>
@@ -236,7 +237,7 @@ export default function PostThreadSheet({ post, user, onClose, onPostChange, onT
           {sendError && <div style={{ fontSize: "11.5px", color: colors.danger, fontFamily: kanit, marginBottom: "6px" }}>{sendError}</div>}
           <div style={{ display: "flex", alignItems: "flex-end", gap: "8px" }}>
             <Avatar name={user?.display_name || user?.username || "You"} size={30} imageUrl={user?.profile_picture} />
-            <textarea
+            <textarea aria-label="Write a reply"
               ref={inputRef}
               value={draft}
               onChange={e => { setDraft(e.target.value); setSendError(null); }}

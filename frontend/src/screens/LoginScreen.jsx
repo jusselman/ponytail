@@ -170,8 +170,18 @@ const baseStyles = {
 
 
 // ─── Reusable Input ───────────────────────────────────────────────────────────
+// Screen-reader names for the inputs below (placeholders like an example email
+// address make poor labels)
+const INPUT_LABELS = {
+  email: "Email address", password: "Password", username: "Username",
+  artistName: "Artist or band name", location: "City",
+  genreSearch: "Search genres", subgenreSearch: "Search subgenres", moodSearch: "Search moods",
+  soundDescription: "A few words about your sound",
+};
+
 const PonytailInput = ({ name, focused, onFocus, onBlur, ...props }) => (
   <input
+    aria-label={props["aria-label"] ?? INPUT_LABELS[name] ?? props.placeholder}
     style={{
       width: "100%",
       padding: "14px 16px",

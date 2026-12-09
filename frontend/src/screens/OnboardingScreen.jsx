@@ -5,6 +5,7 @@ import BirthdayStep from '../components/BirthdayStep';
 import MiniPlayer from '../components/MiniPlayer';
 import FooterNav from '../components/FooterNav';
 import PonytailNotice from '../components/PonytailNotice';
+import { pressable } from '../utils/a11y';
 
 // ─── Colors ───────────────────────────────────────────────────────────────────
 const colors = {
@@ -54,8 +55,18 @@ const NextButton = ({ onPress, label = "Next", disabled = false }) => {
 };
 
 // ─── Reusable Input ───────────────────────────────────────────────────────────
+// Screen-reader names for the inputs below (placeholders like an example email
+// address make poor labels)
+const INPUT_LABELS = {
+  email: "Email address", password: "Password", username: "Username",
+  artistName: "Artist or band name", location: "City",
+  genreSearch: "Search genres", subgenreSearch: "Search subgenres", moodSearch: "Search moods",
+  soundDescription: "A few words about your sound",
+};
+
 const PonytailInput = ({ name, focused, onFocus, onBlur, style, ...props }) => (
   <input
+    aria-label={props["aria-label"] ?? INPUT_LABELS[name] ?? props.placeholder}
     style={{
       width: "100%",
       padding: "14px 16px",
@@ -146,14 +157,14 @@ const PasswordStep = ({ password, setPassword, onNext, loading }) => {
       <div style={{ fontSize: "22px", fontWeight: "600", color: colors.text, fontFamily: "'Kanit', sans-serif", marginBottom: "12px", letterSpacing: "-0.2px", lineHeight: 1.3 }}>
         Enter a password:
       </div>
-      <input style={inputStyle("password")} placeholder="" type="password" value={password}
+      <input aria-label="Password" style={inputStyle("password")} placeholder="" type="password" value={password}
         onChange={e => { setPassword(e.target.value); setError(null); }}
         onFocus={() => setFocused("password")} onBlur={() => setFocused(null)} />
 
       <div style={{ fontSize: "22px", fontWeight: "600", color: colors.text, fontFamily: "'Kanit', sans-serif", marginBottom: "12px", marginTop: "28px", letterSpacing: "-0.2px", lineHeight: 1.3 }}>
         One more time:
       </div>
-      <input style={inputStyle("confirm")} placeholder="" type="password" value={confirm}
+      <input aria-label="Confirm password" style={inputStyle("confirm")} placeholder="" type="password" value={confirm}
         onChange={e => { setConfirm(e.target.value); setError(null); }}
         onFocus={() => setFocused("confirm")} onBlur={() => setFocused(null)} />
 
@@ -265,7 +276,7 @@ const FavoriteArtistsStep = ({ onNext, loading }) => {
       {/* ── Search input ── */}
       {selected.length < 3 && (
         <div style={{ position: "relative" }}>
-          <input
+          <input aria-label="Search for an artist you like"
             style={{
               width: "100%", padding: "14px 16px", borderRadius: "6px",
               backgroundColor: colors.inputBg, border: `1.5px solid #FFFFFF`,
@@ -399,7 +410,7 @@ const IntroSlide = ({ onNext, onSwipeUp }) => {
           </span>
         </div>
         <div
-          onClick={onSwipeUp}
+          {...pressable(onSwipeUp, { label: "Learn more" })}
           onMouseDown={e => e.stopPropagation()}
           onMouseUp={e => e.stopPropagation()}
           style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "4px", animation: "chevronPulse 1.5s ease-in-out infinite", cursor: "pointer", padding: "8px" }}
@@ -561,7 +572,7 @@ const PonyModeSlide = ({ artist, onPonyPress }) => {
           ))}
         </div>
         <div
-          onClick={onPonyPress}
+          {...pressable(onPonyPress)}
           onMouseEnter={() => setHovered(true)}
           onMouseLeave={() => setHovered(false)}
           style={{
@@ -652,7 +663,7 @@ const GoatModeSlide = ({ onGoatPress }) => {
         </svg>
 
         <div
-          onClick={onGoatPress}
+          {...pressable(onGoatPress, { label: "Continue" })}
           onMouseDown={e => e.stopPropagation()}
           onMouseUp={e => e.stopPropagation()}
           style={{ position: "absolute", bottom: "76px", right: "22px", display: "flex", flexDirection: "column", alignItems: "center", gap: "2px", animation: "chevronPulse 1.5s ease-in-out infinite", cursor: "pointer", padding: "6px", pointerEvents: "all" }}
@@ -665,7 +676,7 @@ const GoatModeSlide = ({ onGoatPress }) => {
         </div>
 
         <div
-          onClick={onGoatPress}
+          {...pressable(onGoatPress)}
           onMouseEnter={() => setHovered(true)}
           onMouseLeave={() => setHovered(false)}
           onMouseDown={e => e.stopPropagation()}

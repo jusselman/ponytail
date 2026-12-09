@@ -141,6 +141,7 @@ export default function ReportSheet() {
               Anything else we should know? (optional)
             </label>
             <textarea
+              aria-label="Anything else we should know? (optional)"
               value={note} maxLength={1000} rows={3}
               onChange={(e) => setNote(e.target.value)}
               style={{

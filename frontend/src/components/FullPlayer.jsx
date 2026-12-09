@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, useCallback } from "react";
 import { usePlayer, usePlaybackProgress } from '../context/PlayerContext';
 import QueuePanel from './QueuePanel';
 import { useUI } from '../context/UIContext';
+import { seekable } from '../utils/a11y';
 
 const colors = {
   bg: "#222222",
@@ -105,7 +106,7 @@ export default function FullPlayer() {
 
         {/* ── Header ── */}
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "32px" }}>
-          <button onClick={closePlayer} style={{ background: "none", border: "none", cursor: "pointer", padding: "4px" }}>
+          <button aria-label="Close player" onClick={closePlayer} style={{ background: "none", border: "none", cursor: "pointer", padding: "4px" }}>
             <ChevronDown />
           </button>
           <div style={{ fontSize: "13px", fontWeight: "600", color: colors.muted, fontFamily: "'Kanit', sans-serif", letterSpacing: "1px", textTransform: "uppercase" }}>
@@ -175,7 +176,7 @@ export default function FullPlayer() {
 
         {/* ── Progress bar ── */}
         <div
-            onClick={handleProgressClick}
+            {...seekable({ onClick: handleProgressClick, current: currentTime, duration, onSeekTo: (sec) => seekTo(sec / duration), label: "Seek in track" })}
             style={{ height: "3px", backgroundColor: "rgba(255,255,255,0.1)", borderRadius: "2px", marginBottom: "8px", cursor: "pointer" }}
             >
             <div style={{ width: `${progress * 100}%`, height: "100%", backgroundColor: colors.teal, borderRadius: "2px", transition: "width 0.5s linear" }} />
@@ -193,7 +194,7 @@ export default function FullPlayer() {
 
         {/* ── Controls ── */}
         <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "32px" }}>
-          <button
+          <button aria-label="Previous track"
             onClick={prevTrack}
             style={{ background: "none", border: "none", cursor: "pointer", padding: "8px", opacity: 0.9, transition: "opacity 0.2s" }}
             onMouseEnter={e => e.currentTarget.style.opacity = "0.6"}
@@ -202,7 +203,7 @@ export default function FullPlayer() {
             <PrevIcon />
           </button>
 
-          <button
+          <button aria-label={isPlaying ? "Pause" : "Play"}
             onClick={togglePlay}
             style={{
               width: 64, height: 64, borderRadius: "50%",
@@ -230,7 +231,7 @@ export default function FullPlayer() {
             )}
           </button>
 
-          <button
+          <button aria-label="Next track"
             onClick={nextTrack}
             style={{ background: "none", border: "none", cursor: "pointer", padding: "8px", opacity: 0.9, transition: "opacity 0.2s" }}
             onMouseEnter={e => e.currentTarget.style.opacity = "0.6"}

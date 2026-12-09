@@ -22,6 +22,7 @@ import {
   DEFAULT_STATION_STYLE, loadStationFonts, fontStack, fontWeightFor, fontScaleFor, neonSign,
 } from '../constants/stationFonts';
 import { usePlayer, usePlaybackProgress } from '../context/PlayerContext';
+import { pressable, seekable } from '../utils/a11y';
 
 // ─── Radio — board-directed "neon tuner" look. The whole screen is the
 // player: the playing track's cover blurred edge to edge behind a grey veil,
@@ -342,7 +343,7 @@ const StationField = ({ label, search, value, onChange, multi = false, minChars 
   return (
     <div style={{ opacity: disabled ? 0.42 : 1 }}>
       <div style={{ position: "relative" }}>
-      <input
+      <input aria-label={label}
         ref={inputRef}
         className="radio-panel-field"
         style={{ ...panelFieldStyle(focused && !disabled), paddingRight: !multi && single ? "92px" : "12px" }}
@@ -408,7 +409,7 @@ const StationField = ({ label, search, value, onChange, multi = false, minChars 
               <span style={{ fontSize: "11.5px", color: colors.text, fontFamily: kanit, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{name}</span>
               {/* Kept in place (just hidden) on a dimmed field, so chips stay the same size */}
               <span
-                onClick={disabled ? undefined : () => onChange(picked.filter(p => p !== name))}
+                {...pressable(disabled ? undefined : () => onChange(picked.filter(p => p !== name)))}
                 title={disabled ? undefined : `Remove ${name}`}
                 style={{ width: "16px", height: "16px", display: "flex", alignItems: "center", justifyContent: "center", cursor: disabled ? "default" : "pointer", color: "rgba(255,255,255,0.8)", fontSize: "14px", lineHeight: 1, flexShrink: 0, visibility: disabled ? "hidden" : "visible" }}
               >×</span>
@@ -553,7 +554,7 @@ const DarkOverlay = ({ onClose, children }) => (
     display: "flex", flexDirection: "column",
     animation: "radioFade 0.2s ease",
   }}>
-    <div onClick={onClose} style={{ position: "absolute", top: "26px", right: "22px", cursor: "pointer", padding: "4px", zIndex: 2 }}>
+    <div {...pressable(onClose, { label: "Close" })} style={{ position: "absolute", top: "26px", right: "22px", cursor: "pointer", padding: "4px", zIndex: 2 }}>
       <XIcon />
     </div>
     {children}
@@ -562,7 +563,7 @@ const DarkOverlay = ({ onClose, children }) => (
 
 const RoundOption = ({ label, onClick, children, ring = true, active = false, dim = false }) => (
   <div
-    onClick={onClick}
+    {...pressable(onClick)}
     style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "6px", width: "70px", cursor: onClick ? "pointer" : "default", opacity: dim ? 0.5 : 1 }}
   >
     <div style={{
@@ -581,8 +582,9 @@ const RoundOption = ({ label, onClick, children, ring = true, active = false, di
 
 const RoundAction = ({ onClick, children, danger = false, disabled = false, title }) => (
   <div
-    onClick={disabled ? undefined : onClick}
+    {...pressable(disabled ? undefined : onClick, { label: title })}
     title={title}
+    aria-disabled={disabled || undefined}
     style={{
       width: "46px", height: "46px", borderRadius: "50%",
       backgroundColor: danger ? "rgba(255,80,80,0.28)" : "rgba(255,255,255,0.13)",
@@ -1134,14 +1136,14 @@ export default function RadioScreen({ setScreen }) {
 
             {/* Top-right actions */}
             <div style={{ position: "absolute", top: "24px", right: "18px", zIndex: 3, display: "flex", flexDirection: "column", gap: "18px", filter: glowFilter }}>
-              <div onClick={() => setInfoOpen(true)} style={{ cursor: "pointer" }} title="About this station"><InfoIcon /></div>
-              <div onClick={() => tunedStation && openPanel({ mode: 'edit', stationId: tunedStation.id })} style={{ cursor: "pointer" }} title="Station settings"><SettingsIcon /></div>
-              <div onClick={() => openPanel({ mode: 'new' })} style={{ cursor: "pointer" }} title="New station"><PlusIcon /></div>
+              <div {...pressable(() => setInfoOpen(true), { label: "About this station" })} style={{ cursor: "pointer" }} title="About this station"><InfoIcon /></div>
+              <div {...pressable(() => tunedStation && openPanel({ mode: 'edit', stationId: tunedStation.id }))} style={{ cursor: "pointer" }} title="Station settings" aria-label="Station settings"><SettingsIcon /></div>
+              <div {...pressable(() => openPanel({ mode: 'new' }), { label: "New station" })} style={{ cursor: "pointer" }} title="New station"><PlusIcon /></div>
             </div>
 
             {/* Sign: station name */}
             <div id="main-content" tabIndex={-1}
-              onClick={() => tunedStation && openPanel({ mode: 'edit', stationId: tunedStation.id })}
+              {...pressable(() => tunedStation && openPanel({ mode: 'edit', stationId: tunedStation.id }))}
               style={{
                 position: "relative", zIndex: 2, flexShrink: 0, cursor: "pointer",
                 // Fixed height: the name shrinks to fit rather than pushing
@@ -1171,7 +1173,7 @@ export default function RadioScreen({ setScreen }) {
             <div style={{ position: "relative", zIndex: 2, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", gap: "7px", marginTop: "2px" }}>
               <div style={{ ...neon.blue, fontFamily: signFont, fontSize: "25px", lineHeight: 1 }}>{frequency}</div>
               <div style={{ ...neon.blue, WebkitTextStroke: "4px #1616c4", fontFamily: signFont, fontSize: "15px", lineHeight: 1, marginTop: "5px" }}>μHz</div>
-              <div onClick={() => tunedStation && openPanel({ mode: 'edit', stationId: tunedStation.id })} style={{ cursor: "pointer" }}>
+              <div {...pressable(() => tunedStation && openPanel({ mode: 'edit', stationId: tunedStation.id }), { label: `Station mode: ${tunedMode}. Edit station` })} style={{ cursor: "pointer" }}>
                 <ModeBadge mode={tunedMode} size={36} />
               </div>
               <div style={{ ...neon.blue, WebkitTextStroke: "5px #1616c4", fontFamily: signFont, fontSize: "17px", lineHeight: 1 }}>
@@ -1245,13 +1247,13 @@ export default function RadioScreen({ setScreen }) {
 
             {/* Transport */}
             <div style={{ position: "relative", zIndex: 2, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "space-between", padding: "14px 34px 0", opacity: tunedTracks.length === 0 ? 0.45 : 1 }}>
-              <div onClick={() => handleRate(-1)} style={{ cursor: isTunedActive ? "pointer" : "default", display: "flex" }} title="Thumbs down">
+              <div {...pressable(() => handleRate(-1), { label: "Thumbs down" })} aria-pressed={currentRating === -1} style={{ cursor: isTunedActive ? "pointer" : "default", display: "flex" }} title="Thumbs down">
                 <ThumbIcon down active={currentRating === -1} />
               </div>
               <div style={{ display: "flex", alignItems: "center", gap: "20px" }}>
-                <div onClick={() => isTunedActive && prevTrack()} style={{ cursor: isTunedActive ? "pointer" : "default", display: "flex" }}><SkipIcon back /></div>
+                <div {...pressable(() => isTunedActive && prevTrack(), { label: "Previous track" })} style={{ cursor: isTunedActive ? "pointer" : "default", display: "flex" }}><SkipIcon back /></div>
                 <div
-                  onClick={handlePlayPauseTuned}
+                  {...pressable(handlePlayPauseTuned, { label: showPause ? "Pause" : "Play" })}
                   style={{
                     width: "50px", height: "50px", borderRadius: "50%", backgroundColor: "rgba(255,255,255,0.2)",
                     display: "flex", alignItems: "center", justifyContent: "center",
@@ -1260,16 +1262,16 @@ export default function RadioScreen({ setScreen }) {
                 >
                   <PlayPauseIcon playing={showPause} />
                 </div>
-                <div onClick={() => isTunedActive && nextTrack()} style={{ cursor: isTunedActive ? "pointer" : "default", display: "flex" }}><SkipIcon /></div>
+                <div {...pressable(() => isTunedActive && nextTrack(), { label: "Next track" })} style={{ cursor: isTunedActive ? "pointer" : "default", display: "flex" }}><SkipIcon /></div>
               </div>
-              <div onClick={() => handleRate(1)} style={{ cursor: isTunedActive ? "pointer" : "default", display: "flex" }} title="Thumbs up">
+              <div {...pressable(() => handleRate(1), { label: "Thumbs up" })} aria-pressed={currentRating === 1} style={{ cursor: isTunedActive ? "pointer" : "default", display: "flex" }} title="Thumbs up">
                 <ThumbIcon active={currentRating === 1} />
               </div>
             </div>
 
             {/* Progress */}
             <div style={{ position: "relative", zIndex: 2, flexShrink: 0, padding: "14px 34px 16px" }}>
-              <div onClick={handleSeek} style={{ padding: "5px 0", cursor: isTunedActive ? "pointer" : "default" }}>
+              <div {...seekable({ onClick: handleSeek, current: isTunedActive ? currentTime : 0, duration: isTunedActive ? duration : 0, onSeekTo: isTunedActive ? (sec) => seekTo(sec / duration) : null, label: "Seek in track" })} style={{ padding: "5px 0", cursor: isTunedActive ? "pointer" : "default" }}>
                 <div style={{ height: "3px", borderRadius: "2px", backgroundColor: "rgba(255,255,255,0.32)", overflow: "hidden" }}>
                   <div style={{ width: `${isTunedActive ? progress * 100 : 0}%`, height: "100%", backgroundColor: "#fff", borderRadius: "2px", transition: "width 0.5s linear" }} />
                 </div>
@@ -1341,7 +1343,7 @@ export default function RadioScreen({ setScreen }) {
                   {[...allStations].sort((a, b) => a.position - b.position).map((s) => (
                     <div
                       key={s.id}
-                      onClick={() => handleTune(s)}
+                      {...pressable(() => handleTune(s))}
                       style={{
                         display: "flex", alignItems: "center", gap: "12px", padding: "10px 12px", borderRadius: "8px", cursor: "pointer",
                         backgroundColor: s.id === tunedId ? "rgba(255,255,255,0.12)" : "transparent",
@@ -1359,7 +1361,7 @@ export default function RadioScreen({ setScreen }) {
                   {hiddenStations.map((s) => (
                     <div
                       key={`restore-${s.id}`}
-                      onClick={() => handleRestoreStation(s.id)}
+                      {...pressable(() => handleRestoreStation(s.id))}
                       style={{ display: "flex", alignItems: "center", gap: "12px", padding: "10px 12px", borderRadius: "8px", cursor: "pointer", border: "1.5px dashed rgba(255,255,255,0.22)", marginTop: "4px" }}
                     >
                       <div style={{ flex: 1, fontSize: "12.5px", color: "rgba(255,255,255,0.7)", fontFamily: kanit }}>{s.name} was removed</div>
@@ -1378,7 +1380,7 @@ export default function RadioScreen({ setScreen }) {
 
                 {/* Name — tap to open the Edit Station Name sheet */}
                 <div
-                  onClick={() => setNameEditorFor(isNewStation ? 'new' : panelStation?.id)}
+                  {...pressable(() => setNameEditorFor(isNewStation ? 'new' : panelStation?.id))}
                   title="Edit name and style"
                   style={{ padding: "0 26px", textAlign: "center", cursor: "pointer" }}
                 >
@@ -1396,7 +1398,7 @@ export default function RadioScreen({ setScreen }) {
                     to say, never moves anything below it. */}
                 <div style={{ height: "40px", marginTop: "2px", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
                 {isNewStation ? (
-                  <input
+                  <input aria-label="Station description"
                     className="radio-desc-input"
                     value={panelDescription}
                     onChange={(e) => setPanelDescription(e.target.value)}
@@ -1420,16 +1422,16 @@ export default function RadioScreen({ setScreen }) {
                 {/* Frequency + sample */}
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "12px", marginTop: "10px" }}>
                   <div
-                    onClick={() => { if (canMoveStation) setFrequencyOpen(true); }}
+                    {...pressable(() => { if (canMoveStation) setFrequencyOpen(true); })}
                     title={canMoveStation ? "Choose a frequency" : "Hot in Here always sits at the start of the dial"}
                     style={{ ...neon.blue, WebkitTextStroke: "5px #1616c4", fontFamily: signFont, fontSize: "18px", cursor: canMoveStation ? "pointer" : "default" }}
                   >
                     {panelStation ? panelStation.position.toFixed(1) : (draftFrequency !== null ? draftFrequency.toFixed(1) : "??.?")} μHz
                   </div>
                   <div
-                    onClick={() => {
+                    {...pressable(() => {
                       if (panelStation && panelStation.id === tunedId && tunedTracks.length > 0) { handlePlayPauseTuned(); closePanel(); }
-                    }}
+                    })}
                     style={{
                       padding: "5px 12px", borderRadius: "20px", backgroundColor: "#cfcfff", color: "#16161f",
                       fontSize: "12px", fontWeight: "500", fontFamily: kanit, whiteSpace: "nowrap",
@@ -1443,7 +1445,7 @@ export default function RadioScreen({ setScreen }) {
                 {/* Options */}
                 <div style={{ display: "flex", justifyContent: "space-between", marginTop: "22px" }}>
                   <div
-                    onClick={() => handleSettingsChange({ mode: nextMode(panelMode) })}
+                    {...pressable(() => handleSettingsChange({ mode: nextMode(panelMode) }))}
                     title={`Switch to ${MODE_NAMES[nextMode(panelMode)]} Mode`}
                     style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "6px", width: "70px", cursor: "pointer" }}
                   >

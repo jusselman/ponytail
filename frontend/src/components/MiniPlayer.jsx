@@ -1,4 +1,5 @@
 import { usePlayer, usePlaybackProgress } from '../context/PlayerContext';
+import { pressable, seekable } from '../utils/a11y';
 
 export default function MiniPlayer() {
   const { currentTrack, isPlaying, togglePlay, openPlayer, seekTo } = usePlayer();
@@ -22,7 +23,7 @@ export default function MiniPlayer() {
     }}>
       {/* ── Progress bar — clickable ── */}
       <div
-        onClick={handleProgressClick}
+        {...seekable({ onClick: handleProgressClick, current: currentTime, duration, onSeekTo: (sec) => seekTo(sec / duration), label: "Seek in track" })}
         style={{
           width: "100%", height: "3px",
           backgroundColor: "rgba(255,255,255,0.1)",
@@ -45,7 +46,7 @@ export default function MiniPlayer() {
       }}>
         {/* Tappable area — opens full player */}
         <div
-          onClick={openPlayer}
+          {...pressable(openPlayer)}
           style={{ display: "flex", alignItems: "center", gap: "10px", flex: 1, minWidth: 0, cursor: "pointer" }}
         >
           {/* Album art */}

@@ -3,6 +3,7 @@ import { useUI } from '../../context/UIContext';
 import { usePlayer } from '../../context/PlayerContext';
 import { getAlbumTracks } from '../../services/bulletinService';
 import { tagColor } from '../../constants/bulletinTags';
+import { pressable } from '../../utils/a11y';
 
 // ─── Shared pieces for the Bulletin feed, the post composer and reply threads ──
 
@@ -175,7 +176,7 @@ export const Avatar = ({ name = "?", size = 42, hue, imageUrl, onClick }) => {
   const initials = name.split(" ").filter(Boolean).map(w => w[0]).join("").toUpperCase().slice(0, 2) || "?";
   const h = hue ?? hueFor(name);
   return (
-    <div onClick={onClick} style={{
+    <div onClick={onClick} aria-hidden="true" style={{
       width: size, height: size, borderRadius: "50%", flexShrink: 0, overflow: "hidden",
       background: imageUrl ? colors.bgCard : `linear-gradient(135deg, hsl(${h}, 55%, 42%), hsl(${h + 40}, 60%, 30%))`,
       display: "flex", alignItems: "center", justifyContent: "center",
@@ -192,7 +193,7 @@ export const TagPill = ({ label, selected = true, onClick, size = "sm" }) => {
   const c = tagColor(label);
   const big = size === "lg";
   return (
-    <div onClick={onClick} style={{
+    <div {...pressable(onClick)} style={{
       display: "inline-flex", alignItems: "center",
       fontSize: big ? "12px" : "10px", fontWeight: "600", fontFamily: kanit, letterSpacing: "0.3px",
       color: selected ? c : colors.textSecondary,
@@ -328,7 +329,7 @@ export const MusicCard = ({ type, item, onRemove }) => {
   };
 
   return (
-    <div onClick={handlePlay} style={{
+    <div {...pressable(handlePlay)} style={{
       display: "flex", alignItems: "center", gap: "10px", marginTop: "10px",
       padding: "8px", borderRadius: "14px", cursor: onRemove ? "default" : "pointer",
       backgroundColor: "rgba(255,255,255,0.05)", border: `1px solid ${colors.border}`,
@@ -348,7 +349,7 @@ export const MusicCard = ({ type, item, onRemove }) => {
         </div>
       </div>
       {onRemove ? (
-        <button onClick={(e) => { e.stopPropagation(); onRemove(); }} style={{ background: "none", border: "none", cursor: "pointer", padding: "6px", display: "flex" }}>
+        <button aria-label="Remove attachment" onClick={(e) => { e.stopPropagation(); onRemove(); }} style={{ background: "none", border: "none", cursor: "pointer", padding: "6px", display: "flex" }}>
           <XIcon size={16} />
         </button>
       ) : (
@@ -452,7 +453,7 @@ export const FeedPost = ({ post, index = 0, inThread = false, onToggleLike, onOp
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ display: "flex", alignItems: "center", gap: "5px", flexWrap: "wrap", paddingRight: post.mine ? "22px" : 0 }}>
             <span
-              onClick={authorClickable ? (e) => { e.stopPropagation(); onOpenAuthor(author, post.mine); } : undefined}
+              {...pressable(authorClickable ? (e) => { e.stopPropagation(); onOpenAuthor(author, post.mine); } : undefined)}
               style={{ fontSize: "13px", fontWeight: "700", color: colors.text, fontFamily: kanit, cursor: authorClickable ? "pointer" : "inherit" }}
             >
               {author.name}

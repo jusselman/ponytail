@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { searchCities } from '../services/placesService';
+import { pressable } from '../utils/a11y';
 
 // ─── Set Your City ────────────────────────────────────────────────────────────
 // A sheet that slides up over the Radio screen's Station Panel, opened from
@@ -119,7 +120,7 @@ export default function CityPickerSheet({ currentCity, isDefault = false, onPick
         }}>
           <div style={{ width: "26px" }} />
           <div style={{ fontSize: "14px", fontWeight: "600", color: colors.text, fontFamily: kanit }}>{title}</div>
-          <button onClick={onCancel} style={{ background: "none", border: "none", cursor: "pointer", padding: "4px", display: "flex", width: "26px", justifyContent: "flex-end" }}>
+          <button aria-label="Close" onClick={onCancel} style={{ background: "none", border: "none", cursor: "pointer", padding: "4px", display: "flex", width: "26px", justifyContent: "flex-end" }}>
             <XIcon />
           </button>
         </div>
@@ -156,7 +157,7 @@ export default function CityPickerSheet({ currentCity, isDefault = false, onPick
             <div style={{ position: "absolute", left: "14px", top: "50%", transform: "translateY(-50%)", pointerEvents: "none", display: "flex" }}>
               <SearchIcon color={focused ? colors.teal : "#666"} />
             </div>
-            <input
+            <input aria-label="Search for your city"
               ref={inputRef}
               style={{
                 width: "100%", padding: "12px 38px 12px 40px", borderRadius: "12px", backgroundColor: colors.bgCard,
@@ -172,8 +173,9 @@ export default function CityPickerSheet({ currentCity, isDefault = false, onPick
               onBlur={() => setFocused(false)}
             />
             {query.length > 0 && (
-              <button
+              <button aria-label="Clear search"
                 onMouseDown={(e) => { e.preventDefault(); setQuery(""); }}
+                onClick={() => setQuery("")}
                 style={{ position: "absolute", right: "10px", top: "50%", transform: "translateY(-50%)", background: "none", border: "none", cursor: "pointer", padding: "4px", display: "flex" }}
               >
                 <XIcon color="#666" size={14} />
@@ -200,7 +202,7 @@ export default function CityPickerSheet({ currentCity, isDefault = false, onPick
               return (
                 <div
                   key={city.id}
-                  onClick={() => handlePick(city)}
+                  {...pressable(() => handlePick(city))}
                   style={{
                     display: "flex", alignItems: "center", gap: "11px", padding: "10px 12px", borderRadius: "10px", flexShrink: 0,
                     backgroundColor: saving ? colors.bgCardHover : colors.bgCard,
@@ -225,7 +227,7 @@ export default function CityPickerSheet({ currentCity, isDefault = false, onPick
         </div>
 
         <div style={{ padding: "12px 20px 16px", borderTop: `1px solid ${colors.border}`, flexShrink: 0 }}>
-          <div onClick={onCancel} style={{ textAlign: "center", fontSize: "13px", color: colors.textSecondary, fontFamily: kanit, cursor: "pointer", padding: "4px 0" }}>
+          <div {...pressable(onCancel)} style={{ textAlign: "center", fontSize: "13px", color: colors.textSecondary, fontFamily: kanit, cursor: "pointer", padding: "4px 0" }}>
             Cancel
           </div>
         </div>

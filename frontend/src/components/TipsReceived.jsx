@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { TipHeartIcon } from './TipPanel';
 import { formatCents } from '../services/paymentService';
+import { pressable } from '../utils/a11y';
 
 // ─── Tips Received ────────────────────────────────────────────────────────────
 // The Profile panel's private list of tips this user has been sent. Only the
@@ -86,13 +87,13 @@ const forLine = (tip) => {
 
 const TipRow = ({ tip, onOpenUser }) => (
   <div style={{ display: "flex", gap: "10px", padding: "12px 0", borderTop: `1px solid ${colors.border}` }}>
-    <div onClick={tip.tipper ? () => onOpenUser?.(tip.tipper.username) : undefined} style={{ cursor: tip.tipper ? "pointer" : "default" }}>
+    <div onClick={tip.tipper ? () => onOpenUser?.(tip.tipper.username) : undefined} aria-hidden="true" style={{ cursor: tip.tipper ? "pointer" : "default" }}>
       <TipperAvatar tipper={tip.tipper} />
     </div>
     <div style={{ flex: 1, minWidth: 0 }}>
       <div style={{ display: "flex", alignItems: "baseline", gap: "8px" }}>
         <div
-          onClick={tip.tipper ? () => onOpenUser?.(tip.tipper.username) : undefined}
+          {...pressable(tip.tipper ? () => onOpenUser?.(tip.tipper.username) : undefined)}
           style={{
             flex: 1, minWidth: 0, fontSize: "13px", fontWeight: 600, fontFamily: kanit,
             color: tip.tipper ? colors.text : colors.textSecondary,

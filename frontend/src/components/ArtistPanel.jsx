@@ -3,6 +3,7 @@ import { usePlayer } from '../context/PlayerContext';
 import { useUI } from '../context/UIContext';
 import VerifiedBadge from './VerifiedBadge';
 import ClaimArtistSheet from './ClaimArtistSheet';
+import { pressable } from '../utils/a11y';
 
 const colors = {
   bg: "#222222",
@@ -45,7 +46,7 @@ const ArtistAlbumCard = ({ album, artist, onPlay, currentTrack, isPlaying }) => 
 
   return (
     <div
-      onClick={() => onPlay(album)}
+      {...pressable(() => onPlay(album))}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       style={{
@@ -217,7 +218,7 @@ export default function ArtistPanel({ artistName, isOpen, onClose, onAlbumTap, z
 
         {/* Close button */}
         
-        <button
+        <button aria-label="Close"
             onClick={handleClose}
             style={{
                 position: "absolute", top: "16px", left: "16px",

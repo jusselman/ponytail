@@ -16,6 +16,7 @@ import PlaylistPanel from './PlaylistPanel';
 import UploadTrackPanel from './UploadTrackPanel';
 import BlockedUsersPanel from './BlockedUsersPanel';
 import { getBlockedUsers } from '../services/blockService';
+import { pressable } from '../utils/a11y';
 
 const colors = {
   bg: "#222222",
@@ -47,6 +48,7 @@ const ChevronRight = () => (
 const Toggle = ({ on, onToggle }) => (
   <div
     onClick={(e) => { e.stopPropagation(); onToggle(); }}
+    aria-hidden="true"
     style={{
       width: "44px", height: "26px", borderRadius: "13px",
       backgroundColor: on ? colors.teal : "rgba(255,255,255,0.15)",
@@ -294,7 +296,7 @@ export default function SettingsPanel() {
           display: "flex", alignItems: "center", gap: "12px",
           flexShrink: 0,
         }}>
-          <button
+          <button aria-label="Back"
             onClick={closeSettings}
             style={{ background: "none", border: "none", cursor: "pointer", padding: "4px", display: "flex" }}
           >
@@ -319,7 +321,7 @@ export default function SettingsPanel() {
               {group.items.map((item, ii) => (
                 <div
                   key={ii}
-                  onClick={() => {
+                  {...pressable(() => {
                     if (group.toggleOnly) { toggleNotification(item.label); return; }
                     if (item.label === "Edit Profile") setIsEditProfileOpen(true);
                     if (item.label === "Change Password") setIsChangePasswordConfirmOpen(true);
@@ -331,7 +333,8 @@ export default function SettingsPanel() {
                     if (item.label === "My Music") setIsMyMusicOpen(true);
                     if (item.label === "My Playlists") setIsMyPlaylistsOpen(true);
                     if (item.label === "Blocked Users") setIsBlockedOpen(true);
-                  }}
+                  })}
+                  {...(group.toggleOnly ? { role: "switch", "aria-checked": !!notifications[item.label] } : {})}
                   style={{
                     display: "flex", alignItems: "center", gap: "14px",
                     padding: "13px 20px",

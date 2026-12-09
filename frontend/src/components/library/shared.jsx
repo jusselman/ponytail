@@ -13,6 +13,7 @@ export const colors = {
   muted: "#999999",
   border: "rgba(255,255,255,0.07)",
 };
+import { pressable } from '../../utils/a11y';
 
 export const font = "'Kanit', sans-serif";
 
@@ -50,7 +51,7 @@ export const LibrarySubPanel = ({ isOpen, onClose, title, subtitle, actionLabel,
       display: "flex", alignItems: "center", gap: "12px",
       flexShrink: 0,
     }}>
-      <button onClick={onClose} style={{ background: "none", border: "none", cursor: "pointer", padding: "4px", display: "flex" }}>
+      <button aria-label="Back" onClick={onClose} style={{ background: "none", border: "none", cursor: "pointer", padding: "4px", display: "flex" }}>
         <ChevronLeft />
       </button>
       <div style={{ flex: 1, minWidth: 0 }}>
@@ -62,7 +63,7 @@ export const LibrarySubPanel = ({ isOpen, onClose, title, subtitle, actionLabel,
         )}
       </div>
       {actionLabel && (
-        <button
+        <button aria-label={actionLabel}
           onClick={onAction}
           style={{
             display: "flex", alignItems: "center", gap: "5px",
@@ -119,7 +120,7 @@ export const LoadingState = () => (
 // ─── Row shell with hover background ──
 export const LibraryRow = ({ onTap, children }) => (
   <div
-    onClick={onTap}
+    {...pressable(onTap)}
     onMouseEnter={e => e.currentTarget.style.backgroundColor = colors.bgCard}
     onMouseLeave={e => e.currentTarget.style.backgroundColor = "transparent"}
     style={{

@@ -14,6 +14,7 @@ import {
   useSortable,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
+import { pressable } from '../utils/a11y';
 
 const colors = {
   bg: "#222222",
@@ -76,7 +77,7 @@ const DragHandle = () => (
 // ─── Queue Track Row content (drag wiring is applied by SortableRow) ──
 const QueueTrackRow = ({ track, isActive, isPlaying = false, onTap, isBeingDragged }) => (
   <div
-    onClick={onTap}
+    {...pressable(onTap)}
     style={{
       display: "flex", alignItems: "center", gap: "12px",
       padding: "10px 0", cursor: "pointer",
@@ -260,7 +261,7 @@ function QueuePanel({ isOpen, onClose }) {
           display: "flex", alignItems: "center", gap: "12px",
           flexShrink: 0,
         }}>
-          <button
+          <button aria-label="Back"
             onClick={onClose}
             style={{ background: "none", border: "none", cursor: "pointer", padding: "4px", display: "flex" }}
           >

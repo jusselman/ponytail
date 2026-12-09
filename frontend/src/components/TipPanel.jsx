@@ -280,7 +280,7 @@ function TipSheet({ target, onClosed, user }) {
           <div style={{ fontSize: "14px", fontWeight: 600, color: colors.text, fontFamily: kanit, display: "flex", alignItems: "center", gap: "6px" }}>
             <TipHeartIcon size={15} /> Send a Tip
           </div>
-          <button onClick={close} style={{ background: "none", border: "none", cursor: "pointer", padding: "4px", display: "flex", width: "26px", justifyContent: "flex-end" }}>
+          <button aria-label="Close" onClick={close} style={{ background: "none", border: "none", cursor: "pointer", padding: "4px", display: "flex", width: "26px", justifyContent: "flex-end" }}>
             <XIcon />
           </button>
         </div>
@@ -344,7 +344,7 @@ function TipSheet({ target, onClosed, user }) {
               {preset === 'custom' && (
                 <div style={{ position: "relative", marginTop: "10px" }}>
                   <div style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: colors.textSecondary, fontSize: "16px", fontFamily: kanit }}>$</div>
-                  <input
+                  <input aria-label="Custom tip amount in dollars"
                     className="tip-input"
                     autoFocus
                     inputMode="decimal"
@@ -367,7 +367,7 @@ function TipSheet({ target, onClosed, user }) {
               <Label right={<div style={{ fontSize: "11px", color: colors.muted, fontFamily: kanit }}>{message.length}/{MAX_MESSAGE}</div>}>
                 Note (optional)
               </Label>
-              <textarea
+              <textarea aria-label="Message to the artist (optional)"
                 className="tip-input"
                 rows={2}
                 maxLength={MAX_MESSAGE}
@@ -437,7 +437,7 @@ function TipSheet({ target, onClosed, user }) {
               ) : (
                 <>
                   <div style={{ position: "relative" }}>
-                    <input
+                    <input aria-label="Card number"
                       className="tip-input"
                       inputMode="numeric"
                       autoComplete="off"
@@ -451,9 +451,9 @@ function TipSheet({ target, onClosed, user }) {
                     </div>
                   </div>
                   <div style={{ display: "grid", gridTemplateColumns: "1.2fr 1fr 1fr", gap: "8px", marginTop: "8px" }}>
-                    <input className="tip-input" inputMode="numeric" autoComplete="off" placeholder="MM / YY" value={card.exp} onChange={(e) => updateCard('exp', e.target.value)} style={fieldStyle(cardErrors.exp)} />
-                    <input className="tip-input" inputMode="numeric" autoComplete="off" placeholder="CVC" value={card.cvc} onChange={(e) => updateCard('cvc', e.target.value)} style={fieldStyle(cardErrors.cvc)} />
-                    <input className="tip-input" inputMode="numeric" autoComplete="off" placeholder="ZIP" value={card.zip} onChange={(e) => updateCard('zip', e.target.value)} style={fieldStyle(cardErrors.zip)} />
+                    <input aria-label="Expiry date, month and year" className="tip-input" inputMode="numeric" autoComplete="off" placeholder="MM / YY" value={card.exp} onChange={(e) => updateCard('exp', e.target.value)} style={fieldStyle(cardErrors.exp)} />
+                    <input aria-label="Security code" className="tip-input" inputMode="numeric" autoComplete="off" placeholder="CVC" value={card.cvc} onChange={(e) => updateCard('cvc', e.target.value)} style={fieldStyle(cardErrors.cvc)} />
+                    <input aria-label="ZIP code" className="tip-input" inputMode="numeric" autoComplete="off" placeholder="ZIP" value={card.zip} onChange={(e) => updateCard('zip', e.target.value)} style={fieldStyle(cardErrors.zip)} />
                   </div>
                   {Object.values(cardErrors).find(Boolean) && (
                     <div style={{ fontSize: "11.5px", color: colors.danger, fontFamily: kanit, marginTop: "6px" }}>

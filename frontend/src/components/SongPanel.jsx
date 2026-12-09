@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { updateMyUpload, deleteMyUpload } from '../services/authService';
+import { pressable } from '../utils/a11y';
 
 const colors = {
   bg: "#222222",
@@ -169,7 +170,7 @@ export default function SongPanel({ isOpen, track, onClose, onSaved, onDeleted }
           borderBottom: `1px solid ${colors.border}`,
           flexShrink: 0,
         }}>
-          <button
+          <button aria-label="Close"
             onClick={handleClose}
             style={{ background: "none", border: "none", cursor: "pointer", padding: "4px", display: "flex" }}
           >
@@ -191,7 +192,7 @@ export default function SongPanel({ isOpen, track, onClose, onSaved, onDeleted }
           {/* ── Cover picker ── */}
           <div style={{ display: "flex", justifyContent: "center", marginBottom: "10px" }}>
             <div
-              onClick={() => !submitting && !deleting && coverInputRef.current?.click()}
+              {...pressable(() => !submitting && !deleting && coverInputRef.current?.click())}
               style={{
                 position: "relative", width: 96, height: 96, borderRadius: "14px",
                 cursor: (submitting || deleting) ? "default" : "pointer",
@@ -234,7 +235,7 @@ export default function SongPanel({ isOpen, track, onClose, onSaved, onDeleted }
             <div style={{ fontSize: "11px", fontWeight: "600", color: colors.muted, fontFamily: "'Kanit', sans-serif", letterSpacing: "0.8px", textTransform: "uppercase", marginBottom: "8px" }}>
               Title
             </div>
-            <input
+            <input aria-label="Track title"
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
@@ -256,7 +257,7 @@ export default function SongPanel({ isOpen, track, onClose, onSaved, onDeleted }
             <div style={{ fontSize: "11px", fontWeight: "600", color: colors.muted, fontFamily: "'Kanit', sans-serif", letterSpacing: "0.8px", textTransform: "uppercase", marginBottom: "8px" }}>
               Album <span style={{ textTransform: "none", fontWeight: 400 }}>(optional)</span>
             </div>
-            <input
+            <input aria-label="Album or single name"
               type="text"
               value={album}
               onChange={(e) => setAlbum(e.target.value)}
@@ -278,7 +279,7 @@ export default function SongPanel({ isOpen, track, onClose, onSaved, onDeleted }
             <div style={{ fontSize: "11px", fontWeight: "600", color: colors.muted, fontFamily: "'Kanit', sans-serif", letterSpacing: "0.8px", textTransform: "uppercase", marginBottom: "8px" }}>
               Genre <span style={{ textTransform: "none", fontWeight: 400 }}>(optional)</span>
             </div>
-            <input
+            <input aria-label="Genre"
               type="text"
               value={genre}
               onChange={(e) => setGenre(e.target.value)}
@@ -303,7 +304,7 @@ export default function SongPanel({ isOpen, track, onClose, onSaved, onDeleted }
           {/* ── Delete — tapping swaps this block into an inline confirm, no native dialogs ── */}
           {!confirmingDelete ? (
             <div
-              onClick={() => !submitting && !deleting && setConfirmingDelete(true)}
+              {...pressable(() => !submitting && !deleting && setConfirmingDelete(true))}
               style={{
                 display: "flex", alignItems: "center", gap: "10px",
                 padding: "14px 4px", cursor: (submitting || deleting) ? "default" : "pointer",

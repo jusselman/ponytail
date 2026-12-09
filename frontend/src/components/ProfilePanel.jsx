@@ -8,6 +8,7 @@ import TipsReceived from './TipsReceived';
 import VerifiedBadge from './VerifiedBadge';
 import PonytailNotice from './PonytailNotice';
 import { getReceivedTips } from '../services/tipService';
+import { pressable } from '../utils/a11y';
 
 
 const colors = {
@@ -131,7 +132,7 @@ const PlaylistTile = ({ playlist, subtitle, size = 110, onTap }) => {
   const [imgError, setImgError] = useState(false);
   return (
     <div
-      onClick={onTap ? () => onTap(playlist) : undefined}
+      {...pressable(onTap ? () => onTap(playlist) : undefined)}
       style={{ flexShrink: 0, width: size, cursor: onTap ? "pointer" : "default" }}
     >
       <div style={{
@@ -182,7 +183,7 @@ const PlaylistTile = ({ playlist, subtitle, size = 110, onTap }) => {
 // `onTap`, if provided, opens that user's public profile panel. ──
 const PersonTile = ({ name, subtitle, size = 72, onTap }) => (
   <div
-    onClick={onTap}
+    {...pressable(onTap)}
     style={{ flexShrink: 0, width: size + 16, textAlign: "center", cursor: onTap ? "pointer" : "default" }}
   >
     <div style={{ marginBottom: "8px", display: "flex", justifyContent: "center" }}>
@@ -424,13 +425,13 @@ const handleImageChange = async (e) => {
           borderBottom: `1px solid ${colors.border}`,
           flexShrink: 0,
         }}>
-          <button onClick={closeProfile} style={{ background: "none", border: "none", cursor: "pointer", padding: "4px", display: "flex" }}>
+          <button aria-label="Close profile" onClick={closeProfile} style={{ background: "none", border: "none", cursor: "pointer", padding: "4px", display: "flex" }}>
             <ChevronDown />
           </button>
           <div style={{ fontSize: "14px", fontWeight: "600", color: colors.text, fontFamily: "'Kanit', sans-serif", letterSpacing: "0.3px" }}>
             Profile
           </div>
-          <button onClick={openSettings} style={{ background: "none", border: "none", cursor: "pointer", padding: "4px", display: "flex" }}>
+          <button aria-label="Settings" onClick={openSettings} style={{ background: "none", border: "none", cursor: "pointer", padding: "4px", display: "flex" }}>
             <GearIcon />
           </button>
         </div>
@@ -444,7 +445,7 @@ const handleImageChange = async (e) => {
            {/* Avatar with camera overlay */}
             <div
                 style={{ position: "relative", flexShrink: 0, cursor: "pointer" }}
-                onClick={() => fileInputRef.current?.click()}
+                {...pressable(() => fileInputRef.current?.click())}
                 >
                 <input
                     ref={fileInputRef}

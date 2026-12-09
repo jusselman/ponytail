@@ -13,6 +13,7 @@ import ReportSheet from '../components/ReportSheet';
 import UploadTrackPanel from '../components/UploadTrackPanel';
 import SongPanel from '../components/SongPanel';
 import { usePlayer } from '../context/PlayerContext';
+import { pressable } from '../utils/a11y';
 
 // ─── Colors ───────────────────────────────────────────────────────────────────
 const colors = {
@@ -60,7 +61,7 @@ const AlbumCard = ({ track, onPlay, size = 120, currentTrack, isPlaying, showPla
 
   return (
     <div
-      onClick={() => onPlay(track)}
+      {...pressable(() => onPlay(track))}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       style={{
@@ -160,7 +161,7 @@ const PlaylistCard = ({ playlist, onTap, size = 120 }) => {
 
   return (
     <div
-      onClick={() => onTap(playlist)}
+      {...pressable(() => onTap(playlist))}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       style={{
@@ -248,7 +249,7 @@ const SectionHeader = ({ title, subtitle, index = 0, action }) => (
 // ─── "+ New" pill — used to open the playlist creation panel ──────────────────
 const NewPlaylistButton = ({ onPress }) => (
   <div
-    onClick={onPress}
+    {...pressable(onPress)}
     style={{
       display: "flex", alignItems: "center", gap: "4px", flexShrink: 0,
       cursor: "pointer", padding: "5px 10px",
@@ -267,7 +268,7 @@ const NewPlaylistButton = ({ onPress }) => (
 // upload panel instead. Only ever rendered for is_artist accounts. ──
 const UploadTrackButton = ({ onPress }) => (
   <div
-    onClick={onPress}
+    {...pressable(onPress)}
     style={{
       display: "flex", alignItems: "center", gap: "4px", flexShrink: 0,
       cursor: "pointer", padding: "5px 10px",

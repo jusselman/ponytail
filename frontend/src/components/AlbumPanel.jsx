@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { usePlayer } from '../context/PlayerContext';
+import { pressable } from '../utils/a11y';
 
 const colors = {
   bg: "#222222",
@@ -57,7 +58,7 @@ const TrackRow = ({ track, index, onPlay, currentTrack, isPlaying, onAdd }) => {
 
   return (
     <div
-      onClick={() => onPlay(track, index)}
+      {...pressable(() => onPlay(track, index))}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       style={{
@@ -100,7 +101,7 @@ const TrackRow = ({ track, index, onPlay, currentTrack, isPlaying, onAdd }) => {
         {formatLength(track.lengthSeconds)}
       </div>
       {onAdd && (
-        <button
+        <button aria-label="Add to playlist"
           onClick={(e) => { e.stopPropagation(); onAdd(); }}
           style={{
             marginLeft: "4px", width: 28, height: 28, borderRadius: "50%", flexShrink: 0,
@@ -219,7 +220,7 @@ export default function AlbumPanel({ artistName, albumName, isOpen, onClose, onA
           }} />
 
           {/* Close button */}
-          <button
+          <button aria-label="Close"
             onClick={handleClose}
             style={{
               position: "absolute", top: "16px", left: "16px",
@@ -253,7 +254,7 @@ export default function AlbumPanel({ artistName, albumName, isOpen, onClose, onA
           {/* ── Artist + track count, left aligned ── */}
           <div style={{ marginBottom: "20px" }}>
             <div
-              onClick={() => onArtistTap(detail.artist)}
+              {...pressable(() => onArtistTap(detail.artist))}
               style={{ fontSize: "15px", color: colors.teal, fontFamily: "'Kanit', sans-serif", fontWeight: "600", marginBottom: "4px", cursor: "pointer" }}
             >
               {detail.artist}

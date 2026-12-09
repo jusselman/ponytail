@@ -172,7 +172,7 @@ export default function FrequencySheet({ stations = [], initial = null, onSave, 
         }}>
           <div style={{ width: "26px" }} />
           <div style={{ fontSize: "14px", fontWeight: "600", color: colors.text, fontFamily: kanit }}>Choose a Frequency</div>
-          <button onClick={close} style={{ background: "none", border: "none", cursor: "pointer", padding: "4px", display: "flex", width: "26px", justifyContent: "flex-end" }}>
+          <button aria-label="Close" onClick={close} style={{ background: "none", border: "none", cursor: "pointer", padding: "4px", display: "flex", width: "26px", justifyContent: "flex-end" }}>
             <XIcon />
           </button>
         </div>

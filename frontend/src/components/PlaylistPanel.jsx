@@ -27,6 +27,7 @@ import {
   arrayMove,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
+import { pressable } from '../utils/a11y';
 
 const colors = {
   bg: "#222222",
@@ -199,7 +200,7 @@ const AddButton = ({ onPress, added, loading }) => (
 // ─── A single row inside the "…" action sheet ──────────────────────────────────
 const MenuRow = ({ icon, label, onPress, danger, disabled }) => (
   <div
-    onClick={disabled ? undefined : onPress}
+    {...pressable(disabled ? undefined : onPress)}
     style={{
       display: "flex", alignItems: "center", gap: "14px",
       padding: "14px 20px",
@@ -221,7 +222,7 @@ const MenuRow = ({ icon, label, onPress, danger, disabled }) => (
 // ─── A single track row inside the playlist's track list ──────────────────────
 const PlaylistTrackRow = ({ track, index, onTap, onRemove, isBeingDragged }) => (
   <div
-    onClick={onTap}
+    {...pressable(onTap)}
     style={{
       display: "flex", alignItems: "center", gap: "10px",
       padding: "8px 6px", cursor: "pointer",
@@ -261,7 +262,7 @@ const PlaylistTrackRow = ({ track, index, onTap, onRemove, isBeingDragged }) => 
       </div>
     </div>
     <div
-      onClick={(e) => { e.stopPropagation(); onRemove(); }}
+      {...pressable((e) => { e.stopPropagation(); onRemove(); }, { label: "Remove from playlist" })}
       style={{ padding: "6px", cursor: "pointer", display: "flex", flexShrink: 0 }}
     >
       <CloseIcon size={12} color={colors.muted} />
@@ -689,7 +690,7 @@ export default function PlaylistPanel({ isOpen, onClose, onCreated, playlist }) 
           borderBottom: `1px solid ${colors.border}`,
           flexShrink: 0,
         }}>
-          <button
+          <button aria-label="Close"
             onClick={handleClose}
             style={{ background: "none", border: "none", cursor: "pointer", padding: "4px", display: "flex" }}
           >
@@ -722,7 +723,7 @@ export default function PlaylistPanel({ isOpen, onClose, onCreated, playlist }) 
               {/* ── Cover picker ── */}
               <div style={{ display: "flex", justifyContent: "center", marginBottom: "10px" }}>
                 <div
-                  onClick={() => !submitting && coverInputRef.current?.click()}
+                  {...pressable(() => !submitting && coverInputRef.current?.click())}
                   style={{
                     position: "relative", width: 96, height: 96, borderRadius: "14px",
                     cursor: submitting ? "default" : "pointer",
@@ -766,7 +767,7 @@ export default function PlaylistPanel({ isOpen, onClose, onCreated, playlist }) 
                   (clearing the saved cover isn't wired up server-side yet) */}
                   {coverPreviewUrl && coverFile && !submitting && (
                     <div
-                      onClick={handleRemoveCover}
+                      {...pressable(handleRemoveCover, { label: "Remove cover image" })}
                       style={{
                         position: "absolute", top: 4, right: 4,
                         width: 22, height: 22, borderRadius: "50%",
@@ -793,7 +794,7 @@ export default function PlaylistPanel({ isOpen, onClose, onCreated, playlist }) 
                 }}>
                   Name
                 </div>
-                <input
+                <input aria-label="Playlist name"
                   ref={nameInputRef}
                   type="text"
                   value={name}
@@ -821,7 +822,7 @@ export default function PlaylistPanel({ isOpen, onClose, onCreated, playlist }) 
                 }}>
                   Description <span style={{ textTransform: "none", fontWeight: 400 }}>(optional)</span>
                 </div>
-                <textarea
+                <textarea aria-label="Playlist description"
                   value={description}
                   onChange={(e) => setDescription(e.target.value.slice(0, MAX_DESCRIPTION_LENGTH))}
                   placeholder="Give listeners a sense of the vibe"
@@ -949,7 +950,7 @@ export default function PlaylistPanel({ isOpen, onClose, onCreated, playlist }) 
                   )}
                 </button>
 
-                <button
+                <button aria-label="Shuffle"
                   onClick={handleShuffle}
                   disabled={tracks.length === 0}
                   style={{
@@ -963,7 +964,7 @@ export default function PlaylistPanel({ isOpen, onClose, onCreated, playlist }) 
                   <ShuffleIcon />
                 </button>
 
-                <button
+                <button aria-label="Playlist options"
                   onClick={() => setIsMenuOpen(true)}
                   style={{
                     width: 40, height: 40, borderRadius: "50%",
@@ -987,7 +988,7 @@ export default function PlaylistPanel({ isOpen, onClose, onCreated, playlist }) 
                 <div style={{ position: "absolute", left: "14px", top: "50%", transform: "translateY(-50%)", pointerEvents: "none" }}>
                   <SearchIcon color={searchFocused ? colors.teal : colors.muted} />
                 </div>
-                <input
+                <input aria-label="Find a track to add"
                   value={query}
                   onChange={handleQueryChange}
                   onFocus={() => setSearchFocused(true)}
@@ -1004,7 +1005,7 @@ export default function PlaylistPanel({ isOpen, onClose, onCreated, playlist }) 
                   }}
                 />
                 {query.length > 0 && (
-                  <button
+                  <button aria-label="Clear search"
                     onClick={() => { setQuery(""); setResults([]); }}
                     style={{ position: "absolute", right: "12px", top: "50%", transform: "translateY(-50%)", background: "none", border: "none", cursor: "pointer", padding: "4px" }}
                   >
@@ -1039,10 +1040,10 @@ export default function PlaylistPanel({ isOpen, onClose, onCreated, playlist }) 
                     return (
                       <div
                         key={i}
-                        onClick={() => {
+                        {...pressable(() => {
                           if (result.type === 'artist') openArtist(result.name);
                           else if (result.type === 'album') openAlbum(result.artist, result.name);
-                        }}
+                        })}
                         style={{
                           display: "flex", alignItems: "center", gap: "12px",
                           padding: "9px 0", borderBottom: `1px solid ${colors.border}`,

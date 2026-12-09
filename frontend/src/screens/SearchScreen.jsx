@@ -17,6 +17,7 @@ import PublicPlaylistPanel from '../components/PublicPlaylistPanel';
 import FullPlayer from '../components/FullPlayer';
 import ArtistPanel from '../components/ArtistPanel';
 import AlbumPanel from '../components/AlbumPanel';
+import { pressable } from '../utils/a11y';
 
 // ─── Colors ───────────────────────────────────────────────────────────────────
 const colors = {
@@ -328,7 +329,7 @@ const StandardSearch = ({ loved, onArtistTap, onAlbumTap, onUserTap }) => {
         <div style={{ position: "absolute", left: "14px", top: "50%", transform: "translateY(-50%)", pointerEvents: "none" }}>
           <SearchIcon color={focused ? colors.teal : "#666"} />
         </div>
-        <input
+        <input aria-label="Search"
           ref={inputRef}
           style={{
             width: "100%", padding: "12px 40px 12px 40px",
@@ -346,7 +347,7 @@ const StandardSearch = ({ loved, onArtistTap, onAlbumTap, onUserTap }) => {
           onBlur={() => setTimeout(() => setFocused(false), 150)}
         />
         {(query.length > 0 || focused) && (
-          <button
+          <button aria-label="Clear search"
             onClick={handleClearAndClose}
             style={{ position: "absolute", right: "12px", top: "50%", transform: "translateY(-50%)", background: "none", border: "none", cursor: "pointer", padding: "4px" }}
           >
@@ -445,7 +446,7 @@ const StandardSearch = ({ loved, onArtistTap, onAlbumTap, onUserTap }) => {
       recentActivity.map((track, i) => (
         <div
           key={i}
-          onClick={() => onArtistTap(track.artist)}
+          {...pressable(() => onArtistTap(track.artist))}
           style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "6px", flexShrink: 0, cursor: "pointer" }}
         >
           <Avatar name={track.artist} size={52} coverUrl={track.coverUrl} />
@@ -476,11 +477,11 @@ const StandardSearch = ({ loved, onArtistTap, onAlbumTap, onUserTap }) => {
       loved.map((track, i) => (
         <div
           key={i}
-          onClick={() => playTrack(
+          {...pressable(() => playTrack(
             { title: track.title, artist: track.artist, album: track.album, genre: track.genre, coverUrl: track.coverUrl, audioUrl: track.audioUrl || "http://localhost:5000/audio/dummy.mp3" },
             loved.map(t => ({ title: t.title, artist: t.artist, album: t.album, genre: t.genre, coverUrl: t.coverUrl, audioUrl: t.audioUrl || "http://localhost:5000/audio/dummy.mp3" })),
             i
-          )}
+          ))}
           style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "6px", flexShrink: 0, cursor: "pointer" }}
         >
           <div style={{ position: "relative" }}>
@@ -525,7 +526,7 @@ album panel via onAlbumTap, already wired in from the parent screen. ── */}
       return (
         <div
           key={`${item.artist}-${item.album}-${i}`}
-          onClick={() => onAlbumTap({ artist: item.artist, album: item.album })}
+          {...pressable(() => onAlbumTap({ artist: item.artist, album: item.album }))}
           style={{
             aspectRatio: "1", position: "relative", overflow: "hidden", cursor: "pointer",
             background: `linear-gradient(135deg, hsl(${hue}, 50%, 26%), hsl(${hue + 40}, 40%, 16%))`,
@@ -1042,7 +1043,7 @@ const GenreFilterPanel = ({
         padding: "16px 20px", display: "flex", alignItems: "center", justifyContent: "space-between",
         borderBottom: `1px solid ${colors.border}`, flexShrink: 0,
       }}>
-        <button onClick={onClose} style={{ background: "none", border: "none", cursor: "pointer", padding: "4px", display: "flex" }}>
+        <button aria-label="Close" onClick={onClose} style={{ background: "none", border: "none", cursor: "pointer", padding: "4px", display: "flex" }}>
           <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
             <path d="M6 9l6 6 6-6" stroke={colors.muted} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
@@ -1098,7 +1099,7 @@ const GenreFilterPanel = ({
             {/* ── Genre search — dropdown floats over the grid ── */}
             <div style={{ position: "relative", zIndex: 5 }}>
               <PanelInput icon={<SearchIcon color={searchFocused ? colors.teal : "#666"} />}>
-                <input
+                <input aria-label="Search for genres"
                   ref={inputRef}
                   style={panelInputStyle(searchFocused)}
                   placeholder="Search for genres"
@@ -1108,8 +1109,9 @@ const GenreFilterPanel = ({
                   onBlur={() => setTimeout(() => setSearchFocused(false), 150)}
                 />
                 {query.length > 0 && (
-                  <button
+                  <button aria-label="Clear search"
                     onMouseDown={(e) => { e.preventDefault(); setQuery(""); }}
+                onClick={() => setQuery("")}
                     style={{ position: "absolute", right: "12px", top: "50%", transform: "translateY(-50%)", background: "none", border: "none", cursor: "pointer", padding: "4px" }}
                   >
                     <ClearIcon />
@@ -1171,7 +1173,7 @@ const GenreFilterPanel = ({
                   <div
                     key={genre}
                     ref={el => { chipRefs.current[genre] = el; }}
-                    onClick={() => onToggleGenre(genre)}
+                    {...pressable(() => onToggleGenre(genre))}
                     style={{
                       padding: "14px 10px", borderRadius: "10px", textAlign: "center",
                       background: isSelected
@@ -1201,7 +1203,7 @@ const GenreFilterPanel = ({
             {/* ── Place search — cities, regions, countries, metros, musicians ── */}
             <div style={{ position: "relative", zIndex: 5 }}>
               <PanelInput icon={<PinIcon color={placeFocused ? colors.gold : "#666"} />}>
-                <input
+                <input aria-label="Search places or musicians"
                   ref={placeInputRef}
                   style={panelInputStyle(placeFocused, colors.gold, "rgba(245,207,0,0.1)")}
                   placeholder="City, region, country or musician"
@@ -1211,8 +1213,9 @@ const GenreFilterPanel = ({
                   onBlur={() => setTimeout(() => setPlaceFocused(false), 150)}
                 />
                 {placeQuery.length > 0 && (
-                  <button
+                  <button aria-label="Clear search"
                     onMouseDown={(e) => { e.preventDefault(); setPlaceQuery(""); }}
+                onClick={() => setPlaceQuery("")}
                     style={{ position: "absolute", right: "12px", top: "50%", transform: "translateY(-50%)", background: "none", border: "none", cursor: "pointer", padding: "4px" }}
                   >
                     <ClearIcon />
@@ -1292,7 +1295,7 @@ const GenreFilterPanel = ({
                     <PinIcon color={colors.gold} size={12} />
                     {p.label}
                     <span style={{ color: "rgba(245,207,0,0.65)", fontWeight: "400", fontSize: "11px" }}>{p.sub}</span>
-                    <button
+                    <button aria-label={`Remove ${p.label}`}
                       onClick={() => onTogglePlace(p)}
                       style={{ background: "none", border: "none", cursor: "pointer", padding: "1px", display: "flex", opacity: 0.75 }}
                     >
@@ -1397,7 +1400,7 @@ const GenreFilterPanel = ({
               ) : (
                 // ── No home city yet (most listeners) — pick one right here ──
                 <div style={{ position: "relative", marginTop: "12px" }}>
-                  <input
+                  <input aria-label="Your home city"
                     style={{ ...panelInputStyle(homeFocused, colors.gold, "rgba(245,207,0,0.1)"), padding: "10px 14px", backgroundColor: "#333" }}
                     placeholder={savingHome ? "Saving..." : "Your city"}
                     value={homeQuery}
@@ -1436,7 +1439,7 @@ const GenreFilterPanel = ({
                   return (
                     <div
                       key={scene.id}
-                      onClick={() => handleToggleScene(scene)}
+                      {...pressable(() => handleToggleScene(scene))}
                       style={{
                         padding: "11px 12px", borderRadius: "10px", minHeight: "60px", boxSizing: "border-box",
                         display: "flex", flexDirection: "column", justifyContent: "flex-end", gap: "1px", overflow: "hidden",
@@ -1542,7 +1545,7 @@ const DiscoveryGenreBar = ({ selectedGenres, onToggleGenre }) => {
       <div style={{ position: "absolute", left: "14px", top: "50%", transform: "translateY(-50%)", pointerEvents: "none" }}>
         <SearchIcon color={focused ? colors.teal : "#666"} />
       </div>
-      <input
+      <input aria-label="Search genres"
         ref={inputRef}
         style={{
           width: "100%", padding: "12px 40px 12px 40px",
@@ -1560,7 +1563,7 @@ const DiscoveryGenreBar = ({ selectedGenres, onToggleGenre }) => {
         onBlur={() => setTimeout(() => setFocused(false), 150)}
       />
       {(query.length > 0 || focused) && (
-        <button
+        <button aria-label="Clear search"
           onClick={handleClearAndClose}
           style={{ position: "absolute", right: "12px", top: "50%", transform: "translateY(-50%)", background: "none", border: "none", cursor: "pointer", padding: "4px" }}
         >
@@ -1806,7 +1809,7 @@ const DiscoverySearch = ({
               display: "flex", justifyContent: "center", alignItems: "center",
               gap: "32px", paddingTop: "16px", flexShrink: 0,
             }}>
-              <button
+              <button aria-label="Skip"
                 onClick={handleSkip}
                 style={{
                   width: 56, height: 56, borderRadius: "50%", backgroundColor: colors.bgCard,
@@ -1820,7 +1823,7 @@ const DiscoverySearch = ({
               </button>
 
               <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "8px" }}>
-                <button
+                <button aria-label="Filters"
                   onClick={handleOpenFilterPanel}
                   style={{
                     width: 36, height: 36, borderRadius: "50%", backgroundColor: colors.bgCard,
@@ -1843,7 +1846,7 @@ const DiscoverySearch = ({
                 </div>
               </div>
 
-              <button
+              <button aria-label="Like"
                 onClick={handleLike}
                 style={{
                   width: 56, height: 56, borderRadius: "50%", backgroundColor: colors.bgCard,

@@ -6,6 +6,7 @@ import { blockUser, unblockUser } from '../services/blockService';
 import LogoutConfirmModal from './LogoutConfirmModal';
 import { BlockToggleButton, ReportButton } from './messages/shared';
 import VerifiedBadge from './VerifiedBadge';
+import { pressable } from '../utils/a11y';
 
 const colors = {
   bg: "#222222",
@@ -160,7 +161,7 @@ const PlaylistTile = ({ playlist, subtitle, size = 110, onTap }) => {
   const [imgError, setImgError] = useState(false);
   return (
     <div
-      onClick={onTap ? () => onTap(playlist) : undefined}
+      {...pressable(onTap ? () => onTap(playlist) : undefined)}
       style={{ flexShrink: 0, width: size, cursor: onTap ? "pointer" : "default" }}
     >
       <div style={{
@@ -424,7 +425,7 @@ export default function UserProfilePanel() {
           borderBottom: `1px solid ${colors.border}`,
           flexShrink: 0,
         }}>
-          <button onClick={closeUserProfile} style={{ background: "none", border: "none", cursor: "pointer", padding: "4px", display: "flex" }}>
+          <button aria-label="Close profile" onClick={closeUserProfile} style={{ background: "none", border: "none", cursor: "pointer", padding: "4px", display: "flex" }}>
             <ChevronDown />
           </button>
           <div style={{ fontSize: "14px", fontWeight: "600", color: colors.text, fontFamily: "'Kanit', sans-serif", letterSpacing: "0.3px" }}>

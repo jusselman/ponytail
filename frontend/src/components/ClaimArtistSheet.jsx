@@ -146,7 +146,7 @@ const ClaimArtistSheet = ({ artistName, isOpen, onClose }) => {
                 <div style={{ fontSize: "12px", color: colors.muted, margin: "16px 0 6px", fontWeight: 500 }}>
                   Where can we check it's you?
                 </div>
-                <textarea
+                <textarea aria-label="Evidence that you are this artist"
                   value={evidence}
                   maxLength={1000}
                   onChange={(e) => setEvidence(e.target.value)}

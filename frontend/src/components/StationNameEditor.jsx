@@ -4,6 +4,7 @@ import {
   loadStationFonts, fontStack, fontWeightFor, fontScaleFor, neonSign, randomStationStyle,
   isHexColor, hexToRgb, rgbToHex, hsvToRgb, rgbToHsv,
 } from '../constants/stationFonts';
+import { pressable } from '../utils/a11y';
 
 // ─── Edit Station Name ────────────────────────────────────────────────────────
 // A sheet that slides up over the Radio screen's Station Panel. The listener
@@ -160,6 +161,7 @@ const ColorPicker = ({ color, onChange }) => {
       {/* Hex + presets */}
       <div style={{ display: "flex", alignItems: "center", gap: "8px", marginTop: "12px" }}>
         <input
+          aria-label="Sign color, hex code"
           value={hexText}
           onChange={(e) => {
             const v = e.target.value.trim();
@@ -179,7 +181,7 @@ const ColorPicker = ({ color, onChange }) => {
           {PRESET_COLORS.map((c) => (
             <div
               key={c}
-              onClick={() => onChange(c)}
+              {...pressable(() => onChange(c))}
               title={c}
               style={{
                 width: "18px", height: "18px", borderRadius: "50%", backgroundColor: c, cursor: "pointer", boxSizing: "border-box", flexShrink: 0,
@@ -282,7 +284,7 @@ export default function StationNameEditor({ stationName, nameLocked = false, loc
         }}>
           <div style={{ width: "26px" }} />
           <div style={{ fontSize: "14px", fontWeight: "600", color: colors.text, fontFamily: kanit }}>Edit Station Name</div>
-          <button onClick={onCancel} style={{ background: "none", border: "none", cursor: "pointer", padding: "4px", display: "flex", width: "26px", justifyContent: "flex-end" }}>
+          <button aria-label="Close" onClick={onCancel} style={{ background: "none", border: "none", cursor: "pointer", padding: "4px", display: "flex", width: "26px", justifyContent: "flex-end" }}>
             <XIcon />
           </button>
         </div>
@@ -303,7 +305,7 @@ export default function StationNameEditor({ stationName, nameLocked = false, loc
 
           {/* Name */}
           <div style={{ position: "relative", flexShrink: 0 }}>
-            <input
+            <input aria-label="Station name"
               style={{ ...inputStyle(nameFocused && !nameLocked), paddingRight: nameLocked ? "38px" : "14px", color: nameLocked ? colors.textSecondary : colors.text }}
               placeholder="Station name"
               value={name}
@@ -328,7 +330,7 @@ export default function StationNameEditor({ stationName, nameLocked = false, loc
             <div style={{ position: "absolute", left: "14px", top: "50%", transform: "translateY(-50%)", pointerEvents: "none", display: "flex" }}>
               <SearchIcon color={searchFocused ? colors.teal : "#666"} />
             </div>
-            <input
+            <input aria-label="Search fonts"
               style={{ ...inputStyle(searchFocused), padding: "12px 38px 12px 40px" }}
               placeholder="Search fonts..."
               value={query}
@@ -337,8 +339,9 @@ export default function StationNameEditor({ stationName, nameLocked = false, loc
               onBlur={() => setSearchFocused(false)}
             />
             {query.length > 0 && (
-              <button
+              <button aria-label="Clear search"
                 onMouseDown={(e) => { e.preventDefault(); setQuery(""); }}
+                onClick={() => setQuery("")}
                 style={{ position: "absolute", right: "10px", top: "50%", transform: "translateY(-50%)", background: "none", border: "none", cursor: "pointer", padding: "4px", display: "flex" }}
               >
                 <XIcon color="#666" size={14} />
@@ -357,8 +360,8 @@ export default function StationNameEditor({ stationName, nameLocked = false, loc
                 boxShadow: pickerOpen ? "0 0 0 3px rgba(93,235,215,0.15)" : `0 0 10px ${color}66`,
               }}
             />
-            <div onClick={handleSurprise} style={pillStyle(false)}>Surprise me</div>
-            <div onClick={handleMore} style={pillStyle(showMore)}>{showMore ? "All fonts shown" : "More Fonts"}</div>
+            <div {...pressable(handleSurprise)} style={pillStyle(false)}>Surprise me</div>
+            <div {...pressable(handleMore)} style={pillStyle(showMore)}>{showMore ? "All fonts shown" : "More Fonts"}</div>
           </div>
 
           {pickerOpen && <ColorPicker color={color} onChange={setColor} />}
@@ -376,7 +379,7 @@ export default function StationNameEditor({ stationName, nameLocked = false, loc
                 <div
                   key={f}
                   ref={(el) => { rowRefs.current[f] = el; }}
-                  onClick={() => setFont(f)}
+                  {...pressable(() => setFont(f))}
                   style={{
                     padding: "9px 12px 11px", borderRadius: "10px", cursor: "pointer", flexShrink: 0, overflow: "hidden",
                     backgroundColor: selected ? colors.bgCardHover : colors.bgCard,
@@ -413,7 +416,7 @@ export default function StationNameEditor({ stationName, nameLocked = false, loc
           >
             {saving ? "Saving..." : "Save"}
           </button>
-          <div onClick={onCancel} style={{ textAlign: "center", fontSize: "13px", color: colors.textSecondary, fontFamily: kanit, marginTop: "10px", cursor: "pointer" }}>
+          <div {...pressable(onCancel)} style={{ textAlign: "center", fontSize: "13px", color: colors.textSecondary, fontFamily: kanit, marginTop: "10px", cursor: "pointer" }}>
             Cancel
           </div>
         </div>

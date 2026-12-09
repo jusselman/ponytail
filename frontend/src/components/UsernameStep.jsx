@@ -79,6 +79,7 @@ export default function UsernameStep({ username, setUsername, suggestion = "", o
           name="username" focused={focused}
           onFocus={setFocused} onBlur={setFocused}
           placeholder="yourname"
+          aria-label="Username"
           value={username}
           autoCapitalize="none" autoCorrect="off" spellCheck={false} autoComplete="username"
           onChange={e => setUsername(clean(e.target.value))}

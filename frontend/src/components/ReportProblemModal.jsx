@@ -102,7 +102,7 @@ export default function ReportProblemModal({ isOpen, onCancel, onSubmitted }) {
         }}>
           Title
         </div>
-        <input
+        <input aria-label="Problem title"
           value={title}
           onChange={e => setTitle(e.target.value)}
           onFocus={() => setTitleFocused(true)}
@@ -127,7 +127,7 @@ export default function ReportProblemModal({ isOpen, onCancel, onSubmitted }) {
         }}>
           What happened?
         </div>
-        <textarea
+        <textarea aria-label="Problem description"
           value={body}
           onChange={e => setBody(e.target.value)}
           onFocus={() => setBodyFocused(true)}

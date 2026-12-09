@@ -120,7 +120,7 @@ export default function ChangePasswordPanel({ isOpen, onClose }) {
         display: "flex", alignItems: "center", gap: "12px",
         flexShrink: 0,
       }}>
-        <button
+        <button aria-label="Back"
           onClick={onClose}
           style={{ background: "none", border: "none", cursor: "pointer", padding: "4px", display: "flex" }}
         >
@@ -137,6 +137,7 @@ export default function ChangePasswordPanel({ isOpen, onClose }) {
         <PonytailInput
           type="password"
           placeholder="Your current password"
+          aria-label="Current password"
           value={currentPassword}
           onChange={e => setCurrentPassword(e.target.value)}
         />
@@ -145,6 +146,7 @@ export default function ChangePasswordPanel({ isOpen, onClose }) {
         <PonytailInput
           type="password"
           placeholder="At least 8 characters"
+          aria-label="New password"
           value={newPassword}
           onChange={e => setNewPassword(e.target.value)}
         />
@@ -153,6 +155,7 @@ export default function ChangePasswordPanel({ isOpen, onClose }) {
         <PonytailInput
           type="password"
           placeholder="Type it again"
+          aria-label="Confirm new password"
           value={confirmPassword}
           onChange={e => setConfirmPassword(e.target.value)}
         />
