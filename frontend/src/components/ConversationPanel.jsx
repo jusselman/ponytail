@@ -7,6 +7,7 @@ import { blockUser, unblockUser } from '../services/blockService';
 import LogoutConfirmModal from './LogoutConfirmModal';
 import { colors, font, UserAvatar, ArtistBadge, separatorTime, BlockToggleButton, ReportButton } from './messages/shared';
 import { pressable } from '../utils/a11y';
+import useDialog from '../utils/useDialog';
 
 const POLL_MS = 4000;
 const SEPARATOR_GAP_MS = 15 * 60 * 1000; // show a timestamp when 15+ min pass between messages
@@ -193,12 +194,13 @@ const AttachSheet = ({ open, onClose, onPick }) => {
 
   const publicPlaylists = (myPlaylists || []).filter(p => p.is_public);
 
+  const dialog = useDialog({ isOpen: open, onClose: onClose, label: "Attach a track or playlist" });
   return (
     <>
       {open && (
         <div onClick={onClose} style={{ position: "absolute", inset: 0, zIndex: 20, backgroundColor: "rgba(0,0,0,0.5)" }} />
       )}
-      <div style={{
+      <div {...dialog} style={{
         position: "absolute", left: 0, right: 0, bottom: 0, height: "70%", zIndex: 21,
         backgroundColor: "#262626", borderTopLeftRadius: "20px", borderTopRightRadius: "20px",
         transform: open ? "translateY(0)" : "translateY(100%)",

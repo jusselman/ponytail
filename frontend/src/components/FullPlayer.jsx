@@ -3,6 +3,7 @@ import { usePlayer, usePlaybackProgress } from '../context/PlayerContext';
 import QueuePanel from './QueuePanel';
 import { useUI } from '../context/UIContext';
 import { seekable } from '../utils/a11y';
+import useDialog from '../utils/useDialog';
 
 const colors = {
   bg: "#222222",
@@ -53,6 +54,7 @@ export default function FullPlayer() {
     seekTo(Math.max(0, Math.min(1, ratio)));
   };
 
+  const dialog = useDialog({ isOpen: isPlayerOpen, onClose: closePlayer, label: "Now playing" });
   if (!currentTrack) return null;
 
   const hue = currentTrack.title?.charCodeAt(0) * 37 % 360 || 200;
@@ -71,7 +73,7 @@ export default function FullPlayer() {
     )}
 
     {/* Player panel */}
-    <div style={{
+    <div {...dialog} style={{
       position: "absolute",
       inset: 0,
       zIndex: 1000,

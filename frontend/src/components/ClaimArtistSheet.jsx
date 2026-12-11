@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { createClaim, getMyClaims } from "../services/claimService";
+import useDialog from '../utils/useDialog';
 
 const colors = {
   bg: "#222222",
@@ -66,6 +67,7 @@ const ClaimArtistSheet = ({ artistName, isOpen, onClose }) => {
 
   const showForm = !claim || claim.status === "rejected";
 
+  const dialog = useDialog({ isOpen: isOpen, onClose: onClose, label: "Claim your artist name" });
   return (
     <div
       onClick={onClose}
@@ -77,7 +79,7 @@ const ClaimArtistSheet = ({ artistName, isOpen, onClose }) => {
         display: "flex", alignItems: "flex-end",
       }}
     >
-      <div
+      <div {...dialog}
         onClick={(e) => e.stopPropagation()}
         style={{
           width: "100%", maxHeight: "85%", overflowY: "auto",

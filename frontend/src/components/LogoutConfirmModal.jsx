@@ -1,3 +1,4 @@
+import useDialog from '../utils/useDialog';
 // ─── Logout Confirm Modal — compact action-sheet-style modal that rises from
 // the bottom of the screen, asking the user to confirm before actually logging
 // out. Deliberately generic (title/message/confirmLabel props) so it can back
@@ -20,6 +21,7 @@ export default function LogoutConfirmModal({
   confirmLabel = "Yes, Log Out",
   cancelLabel = "No",
 }) {
+  const dialog = useDialog({ isOpen: isOpen, onClose: onCancel, label: title });
   return (
     <div style={{
       position: "absolute", inset: 0, zIndex: 1300,
@@ -37,7 +39,7 @@ export default function LogoutConfirmModal({
       />
 
       {/* Sheet — rises from the bottom, sized to content rather than filling the screen */}
-      <div style={{
+      <div {...dialog} style={{
         position: "absolute", left: 0, right: 0, bottom: 0,
         backgroundColor: colors.bg,
         borderTopLeftRadius: "24px", borderTopRightRadius: "24px",

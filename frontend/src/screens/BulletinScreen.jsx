@@ -235,6 +235,7 @@ export default function BulletinScreen({ setScreen }) {
               padding: "16px 16px 0",
             }}
           >
+            <h1 className="sr-only">Bulletin</h1>
             <ComposerBar user={user} onOpen={() => setComposeOpen(true)} />
 
             {loading && posts.length === 0 && <FeedMessage>Loading the Bulletin...</FeedMessage>}

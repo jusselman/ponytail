@@ -803,7 +803,7 @@ const GlobeIcon = ({ color = colors.gold }) => (
 const placeKindIcon = (kind) => (kind === "country" ? <GlobeIcon /> : kind === "region" || kind === "metro" ? <RegionIcon /> : <PinIcon color={colors.gold} size={15} />);
 
 const SectionLabel = ({ children, aside, first = false }) => (
-  <div style={{
+  <div role="heading" aria-level="2" style={{
     fontSize: "10.5px", letterSpacing: "1.3px", textTransform: "uppercase", color: colors.muted,
     fontWeight: "600", fontFamily: kanit, margin: first ? "6px 2px 9px" : "18px 2px 9px",
     display: "flex", justifyContent: "space-between", alignItems: "baseline",
@@ -2081,6 +2081,7 @@ export default function SearchScreen({ setScreen }) {
             overflowX: "hidden", paddingTop: "16px",
             width: "100%", boxSizing: "border-box", minHeight: 0,
           }}>
+            <h1 className="sr-only">Search</h1>
             {activeTab === "discovery" && (
               <DiscoverySearch
                 onLove={handleLove}

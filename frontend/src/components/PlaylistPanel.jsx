@@ -28,6 +28,7 @@ import {
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { pressable } from '../utils/a11y';
+import useDialog from '../utils/useDialog';
 
 const colors = {
   bg: "#222222",
@@ -656,6 +657,8 @@ export default function PlaylistPanel({ isOpen, onClose, onCreated, playlist }) 
     onClose?.();
   };
 
+  const menuDialog = useDialog({ isOpen: isMenuOpen, onClose: () => { if (!deleting) { setIsMenuOpen(false); setConfirmingDelete(false); } }, label: "Playlist options" });
+  const dialog = useDialog({ isOpen: isOpen, onClose: handleClose, label: "Playlist" });
   return (
     <div style={{
       position: "absolute",
@@ -672,7 +675,7 @@ export default function PlaylistPanel({ isOpen, onClose, onCreated, playlist }) 
       )}
 
       {/* Panel — rises from the bottom */}
-      <div style={{
+      <div {...dialog} style={{
         position: "absolute",
         inset: 0,
         backgroundColor: colors.bg,
@@ -863,7 +866,7 @@ export default function PlaylistPanel({ isOpen, onClose, onCreated, playlist }) 
 
               {/* ── Error message ── */}
               {error && (
-                <div style={{
+                <div role="alert" style={{
                   fontSize: "12px", color: colors.danger, fontFamily: "'Kanit', sans-serif",
                   marginBottom: "16px", textAlign: "center",
                 }}>
@@ -1179,7 +1182,7 @@ export default function PlaylistPanel({ isOpen, onClose, onCreated, playlist }) 
             style={{ position: "absolute", inset: 0, backgroundColor: "rgba(0,0,0,0.5)" }}
           />
         )}
-        <div style={{
+        <div {...menuDialog} style={{
           position: "absolute", left: 0, right: 0, bottom: 0,
           backgroundColor: colors.bgCard,
           borderRadius: "20px 20px 0 0",

@@ -11,3 +11,10 @@ assets/dev_seed/covers/
 backend/assets/dev_seed/mp3/
 backend/assets/dev_seed/covers/
 backend/assets/uploads/
+
+# Database dumps and backups: they contain user data (emails, password hashes,
+# birth dates) and must never be committed
+*.sql.gz
+*.dump
+*.backup
+*DB-*.sql

@@ -1,3 +1,4 @@
+import useDialog from '../utils/useDialog';
 // ─── Ponytail Notice — in-app replacement for the browser's alert() ──────────
 // Same bottom sheet as LogoutConfirmModal (grabber, Kanit, rounded top, slides
 // up over a dimmed screen), with one teal action and an optional second one.
@@ -25,6 +26,7 @@ export default function PonytailNotice({
   secondaryLabel = null,
   onSecondary,
 }) {
+  const dialog = useDialog({ isOpen: isOpen, onClose: onClose, label: title || "Notice" });
   return (
     <div
       role="dialog"
@@ -42,7 +44,7 @@ export default function PonytailNotice({
       />
 
       {/* Sheet */}
-      <div style={{
+      <div {...dialog} style={{
         position: "absolute", left: 0, right: 0, bottom: 0,
         backgroundColor: colors.bg,
         borderTopLeftRadius: "24px", borderTopRightRadius: "24px",

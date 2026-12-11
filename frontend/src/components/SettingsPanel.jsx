@@ -17,6 +17,7 @@ import UploadTrackPanel from './UploadTrackPanel';
 import BlockedUsersPanel from './BlockedUsersPanel';
 import { getBlockedUsers } from '../services/blockService';
 import { pressable } from '../utils/a11y';
+import useDialog from '../utils/useDialog';
 
 const colors = {
   bg: "#222222",
@@ -260,6 +261,7 @@ export default function SettingsPanel() {
     await endSession();
   };
 
+  const dialog = useDialog({ isOpen: isSettingsOpen, onClose: closeSettings, label: "Settings" });
   return (
     <div style={{
       position: "absolute",
@@ -276,7 +278,7 @@ export default function SettingsPanel() {
       )}
 
       {/* Panel — slides in from right */}
-      <div style={{
+      <div {...dialog} style={{
         position: "absolute",
         top: 0, right: 0, bottom: 0,
         width: "88%",

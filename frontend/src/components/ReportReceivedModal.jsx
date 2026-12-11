@@ -1,4 +1,5 @@
 import PonyMechanic from "../assets/images/ponyMechanic.png";
+import useDialog from '../utils/useDialog';
 
 // ─── Report Received Modal — the follow-up sheet shown after "submitting" a
 // report in ReportProblemModal. Purely a confirmation, closed only via its own
@@ -12,6 +13,7 @@ const colors = {
 };
 
 export default function ReportReceivedModal({ isOpen, onClose }) {
+  const dialog = useDialog({ isOpen: isOpen, onClose: onClose, label: "Report received" });
   return (
     <div style={{
       position: "absolute", inset: 0, zIndex: 1310,
@@ -29,7 +31,7 @@ export default function ReportReceivedModal({ isOpen, onClose }) {
       />
 
       {/* Sheet */}
-      <div style={{
+      <div {...dialog} style={{
         position: "absolute", left: 0, right: 0, bottom: 0,
         backgroundColor: colors.bg,
         borderTopLeftRadius: "24px", borderTopRightRadius: "24px",

@@ -6,6 +6,7 @@ import {
   colors, kanit, Avatar, TagPill, MusicCard, PostDetails, XIcon, PhotoIcon, NoteIcon, DiscIcon,
 } from './shared';
 import { pressable } from '../../utils/a11y';
+import useDialog from '../../utils/useDialog';
 
 // ─── New Post panel ───────────────────────────────────────────────────────────
 // Slides up over the Bulletin when the composer bar is tapped, and slides back
@@ -132,10 +133,11 @@ const MusicPicker = ({ open, onPick, onClose }) => {
     }
   };
 
+  const dialog = useDialog({ isOpen: open, onClose: onClose, label: "Choose music to attach" });
   return (
     <>
       {open && <div onClick={onClose} style={{ position: "absolute", inset: 0, zIndex: 20, backgroundColor: "rgba(0,0,0,0.5)" }} />}
-      <div style={{
+      <div {...dialog} style={{
         position: "absolute", left: 0, right: 0, bottom: 0, height: "78%", zIndex: 21,
         backgroundColor: colors.sheet, borderTopLeftRadius: "20px", borderTopRightRadius: "20px",
         transform: open ? "translateY(0)" : "translateY(100%)",
@@ -295,6 +297,7 @@ export default function ComposePostPanel({ user, onClose, onPosted }) {
   const canPost = trimmed.length > 0 && remaining >= 0 && !posting;
   const displayName = user?.display_name || user?.username || "You";
 
+  const dialog = useDialog({ isOpen: true, onClose: requestClose, label: "New post" });
   return (
     <div style={{
       position: "absolute", inset: 0, zIndex: 1060, backgroundColor: "rgba(0,0,0,0.55)",
@@ -309,7 +312,7 @@ export default function ComposePostPanel({ user, onClose, onPosted }) {
       `}</style>
       <div onClick={requestClose} style={{ position: "absolute", inset: 0 }} />
 
-      <div className="bulletin-compose" style={{
+      <div {...dialog} className="bulletin-compose" style={{
         position: "absolute", left: 0, right: 0, bottom: 0, top: "44px",
         backgroundColor: colors.bg, borderRadius: "24px 24px 0 0",
         boxShadow: "0 -12px 40px rgba(0,0,0,0.6)",
@@ -442,7 +445,7 @@ export default function ComposePostPanel({ user, onClose, onPosted }) {
 
         {/* ── Error, pinned above the toolbar so it is never scrolled out of view ── */}
         {error && (
-          <div style={{ flexShrink: 0, padding: "8px 16px", fontSize: "12px", color: colors.danger, fontFamily: kanit, backgroundColor: "rgba(255,107,107,0.08)", borderTop: `1px solid ${colors.border}` }}>
+          <div role="alert" style={{ flexShrink: 0, padding: "8px 16px", fontSize: "12px", color: colors.danger, fontFamily: kanit, backgroundColor: "rgba(255,107,107,0.08)", borderTop: `1px solid ${colors.border}` }}>
             {error}
           </div>
         )}

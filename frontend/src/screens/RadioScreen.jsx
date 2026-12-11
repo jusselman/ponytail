@@ -1152,6 +1152,7 @@ export default function RadioScreen({ setScreen }) {
                 display: "flex", alignItems: "center", justifyContent: "center",
               }}
             >
+              <h1 className="sr-only">Radio</h1>
               <FittedNeonSignText
                 color={signStyle.color}
                 stroke={7}

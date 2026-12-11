@@ -453,6 +453,7 @@ export default function HomeScreen({ setScreen }) {
             paddingTop: "20px", width: "100%",
             boxSizing: "border-box", minHeight: 0,
           }}>
+            <h1 className="sr-only">Home</h1>
             <div style={{ padding: "0 16px 20px", width: "100%", boxSizing: "border-box" }}>
 
               {/* Greeting */}

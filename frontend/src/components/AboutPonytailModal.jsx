@@ -1,4 +1,5 @@
 import PonyAbout from "../assets/images/ponyAbout.png";
+import useDialog from '../utils/useDialog';
 
 // ─── About Ponytail Modal — rises from the bottom like the app's other confirm
 // sheets, but this one is purely informational (no destructive action, no
@@ -14,6 +15,7 @@ const colors = {
 };
 
 export default function AboutPonytailModal({ isOpen, onClose }) {
+  const dialog = useDialog({ isOpen: isOpen, onClose: onClose, label: "About Ponytail" });
   return (
     <div style={{
       position: "absolute", inset: 0, zIndex: 1300,
@@ -33,7 +35,7 @@ export default function AboutPonytailModal({ isOpen, onClose }) {
       {/* Sheet — capped height with its own scroll region, since the copy runs
       long, but the "Got it!" button stays pinned at the bottom so it is always
       reachable without scrolling all the way down. */}
-      <div style={{
+      <div {...dialog} style={{
         position: "absolute", left: 0, right: 0, bottom: 0,
         height: "85%",
         backgroundColor: colors.bg,

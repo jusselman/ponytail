@@ -15,6 +15,7 @@ import {
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { pressable } from '../utils/a11y';
+import useDialog from '../utils/useDialog';
 
 const colors = {
   bg: "#222222",
@@ -211,6 +212,7 @@ function QueuePanel({ isOpen, onClose }) {
     setTimeout(() => { justDraggedRef.current = false; }, 150);
   };
 
+  const dialog = useDialog({ isOpen: isOpen, onClose: onClose, label: "Up next" });
   return (
     <div style={{
       position: "absolute",
@@ -242,7 +244,7 @@ function QueuePanel({ isOpen, onClose }) {
       )}
 
       {/* Panel — slides in from right */}
-      <div style={{
+      <div {...dialog} style={{
         position: "absolute",
         top: 0, right: 0, bottom: 0,
         width: "88%",

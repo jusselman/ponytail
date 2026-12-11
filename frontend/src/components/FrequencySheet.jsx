@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import useDialog from '../utils/useDialog';
 
 // ─── Choose a Frequency ───────────────────────────────────────────────────────
 // A sheet that slides up over the Radio screen's Station Panel, opened by
@@ -146,6 +147,7 @@ export default function FrequencySheet({ stations = [], initial = null, onSave, 
 
   const readoutColor = blocker ? colors.danger : "#eef0ff";
 
+  const dialog = useDialog({ isOpen: true, onClose: close, label: "Station frequency" });
   return (
     <div style={{
       position: "absolute", inset: 0, zIndex: 260, backgroundColor: "rgba(0,0,0,0.55)",
@@ -156,7 +158,7 @@ export default function FrequencySheet({ stations = [], initial = null, onSave, 
         @keyframes frequencyFadeOut { from { opacity: 1; } to { opacity: 0; } }
       `}</style>
       <div onClick={close} style={{ position: "absolute", inset: 0 }} />
-      <div style={{
+      <div {...dialog} style={{
         position: "absolute", left: 0, right: 0, bottom: 0,
         backgroundColor: colors.bg, borderRadius: "24px 24px 0 0",
         boxShadow: "0 -12px 40px rgba(0,0,0,0.6)",

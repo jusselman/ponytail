@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { sendProblemReport } from "../services/reportService";
+import useDialog from '../utils/useDialog';
 
 // ─── Colors — matches SettingsPanel.jsx's palette ──────────────────────────────
 const colors = {
@@ -50,6 +51,7 @@ export default function ReportProblemModal({ isOpen, onCancel, onSubmitted }) {
     }
   };
 
+  const dialog = useDialog({ isOpen: isOpen, onClose: () => { if (!submitting) onCancel(); }, label: "Report a problem" });
   return (
     <div style={{
       position: "absolute", inset: 0, zIndex: 1300,
@@ -67,7 +69,7 @@ export default function ReportProblemModal({ isOpen, onCancel, onSubmitted }) {
       />
 
       {/* Sheet */}
-      <div style={{
+      <div {...dialog} style={{
         position: "absolute", left: 0, right: 0, bottom: 0,
         backgroundColor: colors.bg,
         borderTopLeftRadius: "24px", borderTopRightRadius: "24px",

@@ -3,6 +3,7 @@ import { useUI } from "../context/UIContext";
 import { sendReport } from "../services/reportService";
 import { blockUser } from "../services/blockService";
 import CrisisResources from "./CrisisResources";
+import useDialog from '../utils/useDialog';
 
 // ─── Report Sheet ─────────────────────────────────────────────────────────────
 // Slides up when someone taps Report on a track, Bulletin post or reply, a
@@ -93,14 +94,14 @@ export default function ReportSheet() {
     fontFamily: font, cursor: enabled ? "pointer" : "default", opacity: enabled ? 1 : 0.4,
   });
 
+  const dialog = useDialog({ isOpen: isOpen, onClose: () => { if (!sending) closeReport(); }, label: `Report ${what}` });
   return (
     <div style={{ position: "absolute", inset: 0, zIndex: 1400, pointerEvents: isOpen ? "all" : "none" }}>
       <div
         onClick={sending ? undefined : closeReport}
         style={{ position: "absolute", inset: 0, backgroundColor: "rgba(0,0,0,0.65)", opacity: isOpen ? 1 : 0, transition: "opacity 0.25s ease" }}
       />
-      <div
-        role="dialog" aria-modal="true" aria-label={`Report ${what}`}
+      <div {...dialog}
         style={{
           position: "absolute", left: 0, right: 0, bottom: 0, maxHeight: "88%", overflowY: "auto",
           backgroundColor: colors.bg, borderTopLeftRadius: "24px", borderTopRightRadius: "24px",

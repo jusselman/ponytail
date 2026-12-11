@@ -3,6 +3,7 @@ import { getPlaylistDetail, followPlaylist, unfollowPlaylist } from '../services
 import { usePlayer } from '../context/PlayerContext';
 import { useUI } from '../context/UIContext';
 import { pressable } from '../utils/a11y';
+import useDialog from '../utils/useDialog';
 
 const colors = {
   bg: "#222222",
@@ -203,6 +204,7 @@ export default function PublicPlaylistPanel() {
     playTrack(mapped[index], mapped, index);
   };
 
+  const dialog = useDialog({ isOpen: isPublicPlaylistOpen, onClose: closePublicPlaylist, label: "Playlist" });
   return (
     <div style={{
       position: "absolute",
@@ -219,7 +221,7 @@ export default function PublicPlaylistPanel() {
       )}
 
       {/* Panel */}
-      <div style={{
+      <div {...dialog} style={{
         position: "absolute",
         inset: 0,
         backgroundColor: colors.bg,

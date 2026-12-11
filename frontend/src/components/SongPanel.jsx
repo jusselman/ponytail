@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { updateMyUpload, deleteMyUpload } from '../services/authService';
 import { pressable } from '../utils/a11y';
+import useDialog from '../utils/useDialog';
 
 const colors = {
   bg: "#222222",
@@ -136,6 +137,7 @@ export default function SongPanel({ isOpen, track, onClose, onSaved, onDeleted }
     }
   };
 
+  const dialog = useDialog({ isOpen: isOpen, onClose: handleClose, label: "Edit track" });
   return (
     <div style={{
       position: "absolute",
@@ -152,7 +154,7 @@ export default function SongPanel({ isOpen, track, onClose, onSaved, onDeleted }
       )}
 
       {/* Panel — rises from the bottom */}
-      <div style={{
+      <div {...dialog} style={{
         position: "absolute",
         inset: 0,
         backgroundColor: colors.bg,
@@ -296,7 +298,7 @@ export default function SongPanel({ isOpen, track, onClose, onSaved, onDeleted }
           </div>
 
           {error && (
-            <div style={{ fontSize: "12px", color: colors.danger, fontFamily: "'Kanit', sans-serif", marginBottom: "16px", textAlign: "center" }}>
+            <div role="alert" style={{ fontSize: "12px", color: colors.danger, fontFamily: "'Kanit', sans-serif", marginBottom: "16px", textAlign: "center" }}>
               {error}
             </div>
           )}

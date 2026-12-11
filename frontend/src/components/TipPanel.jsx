@@ -6,6 +6,7 @@ import {
   confirmCardPayment, confirmSavedCardPayment, getSavedCard, saveCard, forgetSavedCard,
   cardFeeCents, formatCents,
 } from '../services/paymentService';
+import useDialog from '../utils/useDialog';
 
 // ─── Tip Panel ────────────────────────────────────────────────────────────────
 // Slides up from the bottom when someone taps Tip. Open it from any screen with
@@ -245,6 +246,7 @@ function TipSheet({ target, onClosed, user }) {
   const brand = detectBrand(card.number);
   const tipperName = user?.display_name || user?.username || 'you';
 
+  const dialog = useDialog({ isOpen: true, onClose: close, label: "Send a tip" });
   return (
     <div style={{
       position: "absolute", inset: 0, zIndex: 1300, backgroundColor: "rgba(0,0,0,0.55)",
@@ -262,7 +264,7 @@ function TipSheet({ target, onClosed, user }) {
       `}</style>
       <div onClick={close} style={{ position: "absolute", inset: 0 }} />
 
-      <div style={{
+      <div {...dialog} style={{
         position: "absolute", left: 0, right: 0, bottom: 0, maxHeight: "92%",
         backgroundColor: colors.bg, borderRadius: "24px 24px 0 0",
         boxShadow: "0 -12px 40px rgba(0,0,0,0.6)",

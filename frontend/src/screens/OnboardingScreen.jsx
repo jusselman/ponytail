@@ -119,7 +119,7 @@ const EmailStep = ({ email, setEmail, onNext }) => {
         onChange={e => { setEmail(e.target.value); setError(null); }}
       />
       {error && (
-        <div style={{ color: "#ff6b6b", fontSize: "13px", fontFamily: "'Kanit', sans-serif", marginTop: "8px", marginLeft: "4px" }}>
+        <div role="alert" style={{ color: "#ff6b6b", fontSize: "13px", fontFamily: "'Kanit', sans-serif", marginTop: "8px", marginLeft: "4px" }}>
           {error}
         </div>
       )}
@@ -169,7 +169,7 @@ const PasswordStep = ({ password, setPassword, onNext, loading }) => {
         onFocus={() => setFocused("confirm")} onBlur={() => setFocused(null)} />
 
       {error && (
-        <div style={{ color: "#ff6b6b", fontSize: "13px", fontFamily: "'Kanit', sans-serif", marginTop: "10px", marginLeft: "2px" }}>
+        <div role="alert" style={{ color: "#ff6b6b", fontSize: "13px", fontFamily: "'Kanit', sans-serif", marginTop: "10px", marginLeft: "2px" }}>
           {error}
         </div>
       )}

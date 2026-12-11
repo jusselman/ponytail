@@ -184,7 +184,7 @@ export default function CityPickerSheet({ currentCity, isDefault = false, onPick
           </div>
 
           {error && (
-            <div style={{ fontSize: "12px", color: "#ff6b6b", fontFamily: kanit, marginTop: "10px", flexShrink: 0 }}>{error}</div>
+            <div role="alert" style={{ fontSize: "12px", color: "#ff6b6b", fontFamily: kanit, marginTop: "10px", flexShrink: 0 }}>{error}</div>
           )}
 
           {/* Results */}

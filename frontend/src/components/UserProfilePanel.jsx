@@ -7,6 +7,7 @@ import LogoutConfirmModal from './LogoutConfirmModal';
 import { BlockToggleButton, ReportButton } from './messages/shared';
 import VerifiedBadge from './VerifiedBadge';
 import { pressable } from '../utils/a11y';
+import useDialog from '../utils/useDialog';
 
 const colors = {
   bg: "#222222",
@@ -121,7 +122,7 @@ const MessageButton = ({ pending, onPress }) => (
 // ─── Section header ───────────────────────────────────────────────────────────
 const SectionHeader = ({ title }) => (
   <div style={{ marginBottom: "10px" }}>
-    <div style={{ fontSize: "11px", fontWeight: "600", color: colors.muted, fontFamily: "'Kanit', sans-serif", letterSpacing: "0.8px", textTransform: "uppercase" }}>
+    <div role="heading" aria-level="3" style={{ fontSize: "11px", fontWeight: "600", color: colors.muted, fontFamily: "'Kanit', sans-serif", letterSpacing: "0.8px", textTransform: "uppercase" }}>
       {title}
     </div>
   </div>
@@ -394,6 +395,7 @@ export default function UserProfilePanel() {
   const displayName = profile?.display_name || profile?.username || "";
   const possessive = displayName ? `${displayName}'s` : "Their";
 
+  const dialog = useDialog({ isOpen: isUserProfileOpen, onClose: closeUserProfile, label: viewedUsername ? `@${viewedUsername}` : "Profile" });
   return (
     <>
       {/* Backdrop */}
@@ -405,7 +407,7 @@ export default function UserProfilePanel() {
       )}
 
       {/* Panel */}
-      <div style={{
+      <div {...dialog} style={{
         position: "absolute",
         inset: 0,
         zIndex: 1100,

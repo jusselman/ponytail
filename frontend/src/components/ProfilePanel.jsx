@@ -9,6 +9,7 @@ import VerifiedBadge from './VerifiedBadge';
 import PonytailNotice from './PonytailNotice';
 import { getReceivedTips } from '../services/tipService';
 import { pressable } from '../utils/a11y';
+import useDialog from '../utils/useDialog';
 
 
 const colors = {
@@ -86,7 +87,7 @@ const StatBlock = ({ value, label }) => (
 // real data or explicitly-mocked placeholders, so there's nothing to trigger from here) ──
 const SectionHeader = ({ title, subtitle }) => (
   <div style={{ marginBottom: "10px" }}>
-    <div style={{ fontSize: "11px", fontWeight: "600", color: colors.muted, fontFamily: "'Kanit', sans-serif", letterSpacing: "0.8px", textTransform: "uppercase" }}>
+    <div role="heading" aria-level="3" style={{ fontSize: "11px", fontWeight: "600", color: colors.muted, fontFamily: "'Kanit', sans-serif", letterSpacing: "0.8px", textTransform: "uppercase" }}>
       {title}
     </div>
     {subtitle && (
@@ -348,6 +349,7 @@ const AVATAR_MAX_BYTES = 5 * 1024 * 1024; // matches the server's limit
 const handleImageChange = async (e) => {
   const file = e.target.files[0];
   e.target.value = ""; // so picking the same file again still triggers a change
+  const dialog = useDialog({ isOpen: isProfileOpen, onClose: closeProfile, label: "Your profile" });
   if (!file) return;
 
   // Check before uploading, the same way every other image picker does
@@ -405,7 +407,7 @@ const handleImageChange = async (e) => {
       )}
 
       {/* Profile panel */}
-      <div style={{
+      <div {...dialog} style={{
         position: "absolute",
         inset: 0,
         zIndex: 1100,

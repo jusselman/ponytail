@@ -233,7 +233,7 @@ const SectionHeader = ({ title, subtitle, index = 0, action }) => (
     opacity: 0,
   }}>
     <div style={{ minWidth: 0 }}>
-      <div style={{ fontSize: "16px", fontWeight: "700", color: colors.text, fontFamily: "'Kanit', sans-serif", letterSpacing: "-0.2px" }}>
+      <div role="heading" aria-level="2" style={{ fontSize: "16px", fontWeight: "700", color: colors.text, fontFamily: "'Kanit', sans-serif", letterSpacing: "-0.2px" }}>
         {title}
       </div>
       {subtitle && (
@@ -521,6 +521,7 @@ useEffect(() => {
             padding: "20px 16px 0",
             width: "100%", boxSizing: "border-box", minHeight: 0,
           }}>
+            <h1 className="sr-only">My music</h1>
 
             {/* ── Your Playlists ── */}
             <SectionHeader

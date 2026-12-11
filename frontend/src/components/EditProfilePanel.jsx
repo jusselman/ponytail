@@ -344,7 +344,7 @@ export default function EditProfilePanel({ isOpen, onClose }) {
             )}
 
             {error && (
-              <div style={{ color: "#ff6b6b", fontSize: "13px", fontFamily: "'Kanit', sans-serif", marginTop: "18px" }}>
+              <div role="alert" style={{ color: "#ff6b6b", fontSize: "13px", fontFamily: "'Kanit', sans-serif", marginTop: "18px" }}>
                 {error}
               </div>
             )}

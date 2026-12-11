@@ -4,6 +4,7 @@ import { MAX_REPLY_LENGTH } from '../../constants/bulletinTags';
 import { useUI } from '../../context/UIContext';
 import { SamplePill, colors, kanit, Avatar, VerifiedBadge, FeedPost, XIcon, timeAgo } from './shared';
 import { pressable } from '../../utils/a11y';
+import useDialog from '../../utils/useDialog';
 
 // ─── Reply thread ─────────────────────────────────────────────────────────────
 // Slides up when a post (or its comment button) is tapped: the post at the
@@ -178,6 +179,7 @@ export default function PostThreadSheet({ post, user, onClose, onPostChange, onT
   const over = draft.length > MAX_REPLY_LENGTH;
   const canSend = draft.trim().length > 0 && !sending && !over && !loadError;
 
+  const dialog = useDialog({ isOpen: true, onClose: close, label: "Post and replies" });
   return (
     <div style={{
       position: "absolute", inset: 0, zIndex: 1050, backgroundColor: "rgba(0,0,0,0.55)",
@@ -192,7 +194,7 @@ export default function PostThreadSheet({ post, user, onClose, onPostChange, onT
       `}</style>
       <div onClick={close} style={{ position: "absolute", inset: 0 }} />
 
-      <div className="bulletin-thread" style={{
+      <div {...dialog} className="bulletin-thread" style={{
         position: "absolute", left: 0, right: 0, bottom: 0, top: "44px",
         backgroundColor: colors.bg, borderRadius: "24px 24px 0 0",
         boxShadow: "0 -12px 40px rgba(0,0,0,0.6)",

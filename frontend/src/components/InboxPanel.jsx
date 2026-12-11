@@ -3,6 +3,7 @@ import { useUI } from '../context/UIContext';
 import { getConversations } from '../services/messageService';
 import { colors, font, UserAvatar, ArtistBadge, ChatIcon, shortTime, previewText } from './messages/shared';
 import { pressable } from '../utils/a11y';
+import useDialog from '../utils/useDialog';
 
 const ChevronDown = () => (
   <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
@@ -97,6 +98,7 @@ export default function InboxPanel() {
     return () => clearInterval(interval);
   }, [isInboxOpen, activeConversation, load, refreshUnreadCount]);
 
+  const dialog = useDialog({ isOpen: isInboxOpen, onClose: closeInbox, label: "Messages" });
   return (
     <>
       {isInboxOpen && (
@@ -106,7 +108,7 @@ export default function InboxPanel() {
         />
       )}
 
-      <div style={{
+      <div {...dialog} style={{
         position: "absolute", inset: 0, zIndex: 1105,
         backgroundColor: colors.bg,
         transform: isInboxOpen ? "translateY(0)" : "translateY(100%)",

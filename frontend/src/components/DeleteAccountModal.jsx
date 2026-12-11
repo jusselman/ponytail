@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import PonyAnxious from "../assets/images/ponyAnxious.png";
+import useDialog from '../utils/useDialog';
 
 // ─── Delete Account Modal — the second, final confirmation in the delete-account
 // flow (SettingsPanel shows a plain LogoutConfirmModal-style "are you sure?" first;
@@ -43,6 +44,7 @@ export default function DeleteAccountModal({ isOpen, onCancel, onConfirmDelete }
     }
   };
 
+  const dialog = useDialog({ isOpen: isOpen, onClose: () => { if (!deleting) onCancel(); }, label: "Delete account" });
   return (
     <div style={{
       position: "absolute", inset: 0, zIndex: 1310,
@@ -61,7 +63,7 @@ export default function DeleteAccountModal({ isOpen, onCancel, onConfirmDelete }
       />
 
       {/* Sheet */}
-      <div style={{
+      <div {...dialog} style={{
         position: "absolute", left: 0, right: 0, bottom: 0,
         backgroundColor: colors.bg,
         borderTopLeftRadius: "24px", borderTopRightRadius: "24px",
@@ -98,7 +100,7 @@ export default function DeleteAccountModal({ isOpen, onCancel, onConfirmDelete }
         </div>
 
         {error && (
-          <div style={{
+          <div role="alert" style={{
             fontSize: "12px", color: colors.danger, fontFamily: "'Kanit', sans-serif",
             textAlign: "center", marginBottom: "14px",
           }}>
