@@ -255,10 +255,11 @@ export default function SettingsPanel() {
   // ── The actual delete call — left to throw on failure so DeleteAccountModal's
   // own try/catch can show the error and let the user retry, rather than
   // silently closing on a failed request. ──
-  const handleConfirmDeleteAccount = async () => {
-    await deleteAccount();
+  const handleConfirmDeleteAccount = async (password) => {
+    await deleteAccount(password);
     setIsDeleteStep2Open(false);
-    await endSession();
+    // The account is gone, so there's no login left to cancel on the server
+    await endSession({ revoke: false });
   };
 
   const dialog = useDialog({ isOpen: isSettingsOpen, onClose: closeSettings, label: "Settings" });

@@ -49,6 +49,9 @@ app.use(cors({
 app.use(express.json());
 // Strip invisible direction and control characters from everything sent (SR-61)
 app.use(require('./utils/cleanText').cleanRequestBody);
+// Signed-in answers (profile, messages, tips) must never be kept in the
+// browser's cache, where the next person on a shared computer could find them (SR-54)
+app.use('/api', (req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
 app.use('/api', require('./middleware/rateLimits').general);
 app.use(passport.initialize());
 

@@ -4,7 +4,7 @@ A running list of every known security and privacy risk in Ponytail: what it is,
 
 **Current priority:** while Ponytail is an investor demo, fix the risks a person could see or run into while using the app first ("Visible in demo: Yes"). Risks that only matter once real users, real money or a public server are involved stay open here until we come back for them.
 
-**Last updated:** 2026-12-04 (reports, suspensions, deleted-account tokens)
+**Last updated:** 2026-12-11 (cancellable tokens, server-side signup rules, password to delete, search and catalog limits)
 
 ## How to read this
 
@@ -28,7 +28,7 @@ A running list of every known security and privacy risk in Ponytail: what it is,
 | SR-08 | Reserved names only caught at the end of signup, in a browser alert | Yes | Low | Fixed |
 | SR-09 | No rate limiting on login, signup, claims or uploads | No | High | Fixed (shared store before scaling) |
 | SR-10 | Login messages could reveal which emails have accounts | No | Low | Fixed |
-| SR-11 | Login token stored unencrypted and valid for 7 days with no revocation | No | High | Open |
+| SR-11 | Login token stored unencrypted (browser storage); valid for 7 days | No | High | Partly fixed (tokens can now be cancelled; storage and short sessions open) |
 | SR-12 | Session cookie not ready for production | No | Medium | Fixed (removed) |
 | SR-13 | Password hashes loaded by `SELECT * FROM users` | No | Low | Fixed |
 | SR-14 | Deleting an account leaves the artist's music and files online | Yes | High | Fixed |
@@ -42,7 +42,7 @@ A running list of every known security and privacy risk in Ponytail: what it is,
 | SR-22 | Database and secrets not set up for production | No | High | Roadmap |
 | SR-23 | Legal and app store requirements for user data | No | Medium | Roadmap |
 | SR-24 | No dependency scanning, monitoring or incident plan | No | Medium | Roadmap |
-| SR-29 | Signed-out search and catalog routes run heavy queries with only the flood guard | No | Medium | Open |
+| SR-29 | Signed-out search and catalog routes run heavy queries with only the flood guard | No | Medium | Fixed |
 | SR-30 | Password reset not built yet; a real reset flow needs its own protections | No | Medium | Open |
 | SR-31 | Login takes longer for emails that exist | No | Low | Fixed |
 | SR-32 | "Continue with Google" leads to a dead page, and puts the login token in the address | — | — | Retired (Google sign-in removed) |
@@ -50,30 +50,30 @@ A running list of every known security and privacy risk in Ponytail: what it is,
 | SR-34 | Password sign-in on a Google account gives "Something went wrong" and reveals the account | Yes | Medium | Fixed |
 | SR-35 | Usernames were built from the email address and shown publicly | Yes | Medium | Fixed for new accounts |
 | SR-36 | No email verification | No | Medium | Open |
-| SR-37 | Deleting an account doesn't ask for the password | No | Medium | Open |
-| SR-38 | The server doesn't check email format or password length at signup | No | Medium | Open (usernames now checked) |
+| SR-37 | Deleting an account doesn't ask for the password | No | Medium | Fixed |
+| SR-38 | The server doesn't check email format or password length at signup | No | Medium | Fixed |
 | SR-39 | Google sign-in has no protection against forged sign-in requests | — | — | Retired (Google sign-in removed) |
-| SR-40 | Duplicate-email race returns the wrong message | No | Low | Open |
+| SR-40 | Duplicate-email race returns the wrong message | No | Low | Fixed |
 | SR-41 | No security emails (new sign-in, password changed) | No | Low | Roadmap |
 | SR-42 | Usernames were case-sensitive: @Josh and @josh could be different people | Yes | Medium | Fixed |
-| SR-43 | Login token carries the email address | No | Low | Open |
+| SR-43 | Login token carries the email address | No | Low | Fixed |
 | SR-44 | Logging out leaves the music playing, and the next person inherits the queue and recent plays | Yes | Medium | Fixed |
 | SR-45 | "Loved" albums and the saved card belong to the device, not the account | Yes | Medium | Fixed |
 | SR-46 | Logging out doesn't clear all of the previous account's in-app data | Yes | Low | Fixed |
 | SR-47 | A deleted account's login token keeps working | No | Medium | Fixed |
-| SR-48 | An expired or rejected session isn't noticed by the app | No | Low | Open |
+| SR-48 | An expired or rejected session isn't noticed by the app | No | Low | Fixed |
 | SR-49 | The login token is read from storage in a dozen places | No | Low | Open |
-| SR-50 | Token signing: algorithm not pinned, secret not managed | No | Low | Open |
+| SR-50 | Token signing: algorithm not pinned, secret not managed | No | Low | Partly fixed (algorithm pinned; secret management with SR-22) |
 | SR-51 | Two accounts in one browser: signing in on one tab silently switches the other tab's account | Yes | Medium | Fixed |
 | SR-52 | A fresh setup is missing login settings, so nobody can sign in, with no clear error | Yes | Medium | Fixed |
 | SR-53 | No sign-out after inactivity on a shared device | No | Low | Open |
-| SR-54 | Signed-in API responses can be kept in the browser cache | No | Low | Open |
-| SR-55 | Unused signup form logs the new user's details to the console | No | Low | Open |
+| SR-54 | Signed-in API responses can be kept in the browser cache | No | Low | Fixed |
+| SR-55 | Unused signup form logs the new user's details to the console | No | Low | Fixed |
 | SR-56 | Backend reachable by anyone on the same Wi-Fi | Yes | Medium | Fixed |
 | SR-57 | Whole seed music catalog downloadable without signing in | No (laptop only) | High | Contained for the demo; fix before deploying |
 | SR-58 | Seed media folders serve any file type | No | Low | Fixed |
 | SR-59 | Postgres network exposure not confirmed | No | Low | Resolved (localhost only) |
-| SR-60 | Public catalog routes accept any `limit` | No | Low | Open |
+| SR-60 | Public catalog routes accept any `limit` | No | Low | Fixed |
 | SR-61 | Hidden direction characters let a name display as a reserved artist | Yes | High | Fixed |
 | SR-62 | No length limit on names, titles and descriptions | Yes | Medium | Fixed |
 | SR-63 | The app's development server is reachable over Wi-Fi and has known flaws | Yes | High | Fixed for demos (`npm run demo`) |
@@ -99,6 +99,7 @@ A running list of every known security and privacy risk in Ponytail: what it is,
 - **Fix:** one message for both in `passport.js`: "Email or password is incorrect." Do it together with SR-31 and SR-34, which share the same code. The signup check for an email already in use stays (see SR-27), and is now rate limited (SR-09).
 
 ### SR-11: Login token storage and lifetime
+- **Update 2026-12-11:** step 1 is done (migration `025_token_version.sql`, `utils/tokens.js`, `requireAuth`). Signing out, changing the password and deleting the account now cancel every copy of the account's tokens at once. Trade-off until step 2: signing out on one device signs out all of them. Still open: step 2 (short sessions with refresh tokens) and step 3 (secure storage).
 - **What:** the login token is kept in AsyncStorage, which is unencrypted on the phone and becomes `localStorage` on web, so any script running on the page can read it. It lasts 7 days and can't be cancelled: logging out only deletes the app's copy, and neither logging out, changing the password nor deleting the account stops a copied token from working until it expires. It also stays in browser storage after the tab is closed (the app ignores it and always opens on the login screen, but it can still be copied out and used).
 - **Why it isn't visible in the demo:** nothing on screen changes; it only matters once someone steals or copies a token.
 - **Web vs phone:** `expo-secure-store` covers iOS (Keychain) and Android (Keystore) only; it doesn't work on web, and the demo runs in a browser. On web the safer equivalent is an `httpOnly` cookie, which page scripts can't read (it needs `secure`, `httpOnly` and `sameSite` settings plus CSRF protection; see the note in SR-12).
@@ -138,7 +139,7 @@ A running list of every known security and privacy risk in Ponytail: what it is,
 - **Where:** `POST /api/auth/tracks/upload` and `PUT /api/auth/tracks/:id` in `authRoutes.js`; `playlistRoutes.js` and `bulletinRoutes.js`.
 - **Fix:** check permission before multer runs; delete any saved file whenever a request ends without success (one shared helper); add per-account storage limits and multer `fields`/`files` limits; rate limit uploads (SR-09).
 
-### SR-29: Heavy signed-out routes
+### SR-29: Heavy signed-out routes (fixed 2026-12-11, see Fixed)
 - **What:** search (`GET /api/auth/search`) and the catalog routes (`/artists/detail`, `/albums/detail`, `/tracks/similar`, `/artists/search`, `/tracks/random` and others) need no account and run fuzzy (trigram) searches across the catalog. They're covered only by the 600-a-minute flood guard, which is enough to keep the database very busy, and search doesn't cap the length of the text it searches for.
 - **Where:** `backend/src/routes/authRoutes.js`.
 - **Fix:** a search limiter (around 120 a minute per address), a 100-character cap on search text, and before launch a database statement timeout so no single query can run long.
@@ -190,12 +191,12 @@ The original item 3 (SR-10, different login messages) is not visible today, but 
 - **Where:** `register` in `controllers/authController.js`.
 - **Fix:** send a verification link at signup and mark `email_verified`; limit unverified accounts (no tips, uploads or messages); let the real owner of an email reclaim it from an unverified account. Once verification exists, signup can answer "check your inbox" for every email, which also retires SR-27. If Google sign-in returns, only join it to an account whose email is verified.
 
-### SR-37: Deleting an account without the password
+### SR-37: Deleting an account without the password (fixed 2026-12-11, see Fixed)
 - **What:** `DELETE /api/auth/account` only needs a valid login token. Anyone holding a stolen token (SR-11), or using an unlocked laptop, can wipe the account, its playlists and its music.
 - **Where:** `DELETE /api/auth/account` in `authRoutes.js`; `frontend/src/components/DeleteAccountModal.jsx`.
 - **Fix:** ask for the current password in the delete modal and check it on the server.
 
-### SR-38: Signup details aren't checked by the server
+### SR-38: Signup details aren't checked by the server (fixed 2026-12-11, see Fixed)
 - **What:** the 8-character password minimum and the email format exist only in the app's screens. Calling the API directly can create an account with a one-letter password or a malformed email. bcrypt also silently ignores anything past 72 bytes of a password. (Usernames are now checked on the server, see SR-35.)
 - **Where:** `register` in `controllers/authController.js`.
 - **Fix:** validate on the server: email format and length, password 8 to 72 bytes (optionally rejecting known breached passwords), and a length cap on display names.
@@ -206,12 +207,12 @@ The original item 3 (SR-10, different login messages) is not visible today, but 
 - **Where:** `GET /api/auth/google` and `/google/callback` in `authRoutes.js`.
 - **Fix:** turn on `state` (passport-google-oauth20 supports it) or PKCE, using a short-lived cookie rather than server sessions.
 
-### SR-40: Duplicate-email race
+### SR-40: Duplicate-email race (fixed 2026-12-11, see Fixed)
 - **What:** if two signups with the same email arrive at the same moment, the database's unique rule catches the second, but the app answers "That name or username is already taken."
 - **Where:** `register` in `authController.js` (the `23505` handler).
 - **Fix:** read which constraint failed and answer accordingly.
 
-### SR-43: Email inside the login token
+### SR-43: Email inside the login token (fixed 2026-12-11, see Fixed)
 - **What:** the login token includes the account's email. A token isn't encrypted, only signed, so anyone who sees one (SR-11, SR-32) can read the email; and if email changes are ever added, old tokens would carry a stale address.
 - **Where:** `generateToken` in `controllers/authController.js`; the Google callback in `authRoutes.js`.
 - **Fix:** put only the account id in the token and look everything else up on the server. Do it with SR-11.
@@ -247,7 +248,7 @@ The original item 4 is SR-11 above. Reviewing it found three problems that show 
 - **Where:** `middleware/authMiddleware.js`; `PUT /api/auth/update-profile` checks tokens itself.
 - **Fix:** comes with SR-11 step 1: `requireAuth` looks up the account and its `token_version`, so a deleted account (or a revoked token) is refused with 401. Move `update-profile` onto `requireAuth`.
 
-### SR-48: Expired sessions aren't noticed
+### SR-48: Expired sessions aren't noticed (fixed 2026-12-11, see Fixed)
 - **What:** when the server refuses a token (expired after 7 days, revoked once SR-11 exists, or the account deleted), the app doesn't notice: screens just load empty or show generic errors instead of returning to the login screen. Unlikely during a short demo, since every visit starts at login, but it will matter once sessions last across visits.
 - **Where:** API calls across `frontend/src` (axios and `fetch`, no shared 401 handling).
 - **Fix:** one shared API client that, on a 401 from a signed-in request, ends the session (SR-44/46) and shows a "You've been signed out" notice.
@@ -257,6 +258,7 @@ The original item 4 is SR-11 above. Reviewing it found three problems that show 
 - **Fix:** use `getToken()` everywhere, ideally inside the shared API client from SR-48. (`accountKey()` in `authService.js` already reads the account through `getToken()`.)
 
 ### SR-50: Token signing
+- **Update 2026-12-11:** the algorithm is pinned to HS256 when signing and checking (`utils/tokens.js`); tokens using `none` or any other algorithm are refused (tested). Still open: a generated 64-byte secret kept in a secrets manager, with rotation (SR-22).
 - **What:** `jwt.verify` doesn't pin the signing algorithm (the library's defaults are safe today, but pinning removes any doubt), and `JWT_SECRET` is a hand-made value in `.env` with no plan for replacing it.
 - **Fix:** `jwt.verify(token, secret, { algorithms: ['HS256'] })`; generate a 64-byte random secret, keep it in the secrets manager (SR-22), and support a previous secret during rotation.
 
@@ -276,11 +278,11 @@ The original item 4 is SR-11 above. Reviewing it found three problems that show 
 - **What:** a tab left open stays signed in for as long as it's open, so on a shared laptop the next person can use the previous person's account.
 - **Fix:** an optional idle timeout (for example 30 minutes without interaction ends the session with a notice), configurable and off during demos. Goes with SR-11 and SR-48.
 
-### SR-54: Browser cache of signed-in responses
+### SR-54: Browser cache of signed-in responses (fixed 2026-12-11, see Fixed)
 - **What:** API responses carry no `Cache-Control` header, so the browser may keep copies of signed-in data (profile, messages, tips) in its cache on a shared machine after logout.
 - **Fix:** send `Cache-Control: no-store` on every `/api` response (one middleware in `index.js`).
 
-### SR-55: Debug logging of a new user
+### SR-55: Debug logging of a new user (fixed 2026-12-11, see Fixed)
 - **What:** the unused `SignupScreen` in `LoginScreen.jsx` logs the new user, including the email, to the browser console.
 - **Fix:** remove that unused form (the real signups are `OnboardingScreen.jsx` and `MusicianOnboardingScreen.jsx`), or at least the log line.
 
@@ -319,7 +321,7 @@ Checked the known ways around "never send the password hash" (SR-13), all clear:
 - **Mass assignment** (sending extra fields like `artist_verified: true`): no route saves a request body wholesale; signup and profile updates only take named fields.
 - **Other people's records by ID:** messages check the reader is in the conversation; Bulletin deletes, playlist changes, radio station changes and track edits all check ownership; claims and received tips only ever return the requester's own.
 
-### SR-60: Unbounded `limit` on catalog routes
+### SR-60: Unbounded `limit` on catalog routes (fixed 2026-12-11, see Fixed)
 - **What:** `/tracks/random`, `/albums/random`, `/tracks/new-releases`, `/tracks/suggested` and `/tracks/similar` pass `limit` straight to the database. `limit=1000000` returns the whole catalog list in one request (easy scraping; SR-29), and `limit=abc` causes a server error.
 - **Where:** `backend/src/routes/authRoutes.js`.
 - **Fix:** one helper that turns `limit` into a whole number between 1 and 50, defaulting when it's missing or invalid.
@@ -425,7 +427,14 @@ Turn on Dependabot or `npm audit` in CI, keep personal data out of logs, add err
 | SR-47 | A deleted account's login token kept working until it expired (7 days). | `requireAuth` now looks the account up on every request: a deleted account gets 401, a suspended one 403. Sign-in refuses suspended accounts once the password is checked. Added with reporting and suspensions (migration 024, `scripts/reviewReports.js`). | `middleware/authMiddleware.js`, `controllers/authController.js`, `config/passport.js` |
 | SR-14 | Deleting an account cleared only the owner on the artist's tracks, so their music stayed live in the catalog, and left their audio, covers, playlist covers and post photos on disk. Replaced avatars and playlist covers, deleted playlists' covers and re-uploaded tracks' old files also piled up. | Account deletion removes the user's uploaded tracks (and other users' playlist entries for them) in the same transaction, then every file the account owned. Replacing or deleting an avatar, playlist cover, track cover or re-uploaded track removes the old file, only after the save succeeds. `scripts/sweepOrphanUploads.js` reports or deletes files no row points to. | `routes/authRoutes.js`, `controllers/playlistController.js`, `utils/uploads.js`, `scripts/sweepOrphanUploads.js` |
 | SR-15 | Images were saved exactly as uploaded, keeping EXIF metadata (camera, time taken, possibly GPS location). 12 of the 22 images in `assets/uploads` carried it. | `verifyUploads` re-encodes every image with `sharp` before any route sees it: metadata dropped, phone photos turned upright, longest side capped at 2048px, oversized images refused, files that don't decode rejected. `scripts/stripImageMetadata.js` cleans images uploaded before the fix. | `utils/uploads.js`, `scripts/stripImageMetadata.js` |
-
+| SR-37 | Anyone holding a login token (stolen, or an unlocked laptop) could delete the account and all its music. | Deleting an account asks for the current password; the server checks it, refuses a wrong one with a plain 400, and limits attempts like password changes. | `DELETE /api/auth/account` in `authRoutes.js`, `components/DeleteAccountModal.jsx`, `SettingsPanel.jsx`, `services/authService.js` |
+| SR-38 | Email format and the 8-character password minimum existed only in the app's screens, and passwords longer than 72 bytes were silently cut by bcrypt. | The server checks the email (format, 254 characters at most) and the password (8 characters to 72 bytes) on signup and on password change. | `utils/validate.js`, `controllers/authController.js`, `PUT /api/auth/change-password` |
+| SR-40 | Two signups racing for the same email were told their name was taken. | The duplicate handler reads which unique rule failed and gives the email message for the email index. | `register` in `controllers/authController.js` |
+| SR-43 | The login token carried the account's email, readable by anyone who saw it. | Tokens hold only the account id and its token version; the server trusts nothing else from the token and looks the rest up. | `utils/tokens.js`, `middleware/authMiddleware.js` |
+| SR-48 | When the server refused a login, screens went empty or showed generic errors. | The server's sign-in check now labels why (`SESSION_ENDED`, `NO_ACCOUNT`, `SUSPENDED`), and the app watches every signed-in request (axios and fetch): on one of those it ends the session and the login screen explains why. Form errors such as a wrong current password are 400s and are left to the form. | `middleware/authMiddleware.js`, `context/UIContext.jsx`, `PUT /api/auth/change-password` |
+| SR-54 | API responses could be kept in the browser cache on a shared computer. | Every `/api` response is sent with `Cache-Control: no-store`. | `backend/src/index.js` |
+| SR-55 | An unused signup form logged the new user, including the email, to the browser console. | The log line is gone. | `screens/LoginScreen.jsx` |
+| SR-29, SR-60 | Signed-out search and catalog routes were limited only by the 600-a-minute flood guard, search text had no length cap, and `?limit=` went straight to the database (`limit=1000000` returned everything, `limit=abc` crashed). | Search is limited to 120 a minute per address and catalog routes to 240; search text is capped at 100 characters; every catalog `limit` is a whole number from 1 to 50; no database query may run longer than 15 seconds. | `middleware/rateLimits.js`, `routes/authRoutes.js`, `utils/validate.js`, `config/db.js` |
 ---
 
 ## Related UX follow-up (not a security risk)

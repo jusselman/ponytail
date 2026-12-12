@@ -1,7 +1,8 @@
 const express = require('express');
 const router = express.Router();
 const passport = require('../config/passport');
-const jwt = require('jsonwebtoken');
+const { generateToken } = require('../utils/tokens');
+const { passwordError, clampLimit } = require('../utils/validate');
 const bcrypt = require('bcrypt');
 const pool = require('../config/db');
 const { register, login, getMe } = require('../controllers/authController');
@@ -1225,11 +1226,9 @@ router.get('/me', requireAuth, getMe);
 // works unchanged for the listener's favorite-artists-only update. ──
 // requireAuth in front so deleted and suspended accounts are refused here too
 router.put('/update-profile', requireAuth, async (req, res) => {
-  const token = req.headers.authorization?.split(' ')[1];
-  if (!token) return res.status(401).json({ error: 'Unauthorized' });
-
   try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    // requireAuth already checked the token and the account (SR-11, SR-50)
+    const decoded = req.user;
     const {
       favorite_artists, genre, subgenre, mood, sound_description,
     } = req.body;
@@ -1321,8 +1320,22 @@ router.put('/update-profile', requireAuth, async (req, res) => {
 //      schema file (schema drift), so they're cleared explicitly.
 //   3. Files on disk: avatar, track audio + covers, playlist covers and post
 //      photos are collected inside the transaction and removed after COMMIT.
-router.delete('/account', requireAuth, async (req, res) => {
+router.delete('/account', requireAuth, limits.changePassword, async (req, res) => {
   const userId = req.user.id;
+  // The current password is required, so a stolen token or an unlocked laptop
+  // isn't enough to wipe someone's account and music (SECURITY_RISKS.md SR-37).
+  // Same per-account limit as password changes, so it can't be guessed at.
+  const { password } = req.body || {};
+  if (!password) return res.status(400).json({ error: 'Please enter your password to confirm.' });
+  try {
+    const { rows: [me] } = await pool.query('SELECT password_hash FROM users WHERE id = $1', [userId]);
+    if (!me?.password_hash || !(await bcrypt.compare(password, me.password_hash))) {
+      return res.status(400).json({ error: 'That password is incorrect.', code: 'WRONG_PASSWORD' });
+    }
+  } catch (err) {
+    console.error('Delete account check error:', err);
+    return res.status(500).json({ error: 'Something went wrong. Please try again.' });
+  }
   // ── A real transaction needs one dedicated client — pool.query() (this file's
   // `pool` is actually config/db.js's { query, pool } wrapper) borrows a fresh
   // connection per call, so BEGIN/COMMIT would land on different connections.
@@ -1371,6 +1384,20 @@ router.delete('/account', requireAuth, async (req, res) => {
   }
 });
 
+// Sign out. Deleting the token in the app isn't enough on its own: a copy
+// (browser storage, a shared computer) would keep working for days. Raising
+// token_version cancels every token this account has, so signing out also signs
+// out other devices; separate per-device sessions are the next step (SR-11).
+router.post('/logout', requireAuth, async (req, res) => {
+  try {
+    await pool.query('UPDATE users SET token_version = token_version + 1 WHERE id = $1', [req.user.id]);
+    res.json({ success: true });
+  } catch (err) {
+    console.error('Logout error:', err);
+    res.status(500).json({ error: 'Something went wrong. Please try again.' });
+  }
+});
+
 // Change password — works the same for a listener or an artist account, requires
 // the current password to verify identity before setting a new one. A Google-only
 // account (made with the old Google sign-in, now removed, so password_hash was
@@ -1382,9 +1409,9 @@ router.put('/change-password', requireAuth, limits.changePassword, async (req, r
   if (!currentPassword || !newPassword) {
     return res.status(400).json({ error: 'Please fill out both password fields.' });
   }
-  if (newPassword.length < 8) {
-    return res.status(400).json({ error: 'New password must be at least 8 characters.' });
-  }
+  // Same rules as signup, checked here (SR-38)
+  const badNew = passwordError(newPassword, 'New password');
+  if (badNew) return res.status(400).json({ error: badNew });
 
   try {
     const result = await pool.query('SELECT password_hash FROM users WHERE id = $1', [req.user.id]);
@@ -1396,15 +1423,22 @@ router.put('/change-password', requireAuth, limits.changePassword, async (req, r
 
     const matches = await bcrypt.compare(currentPassword, user.password_hash);
     if (!matches) {
-      return res.status(401).json({ error: 'Current password is incorrect.' });
+      // 400, not 401: a 401 tells the app the session itself has ended (SR-48)
+      return res.status(400).json({ error: 'Current password is incorrect.' });
     }
 
     // Same cost factor as signup (authController.js's register) so an existing
     // password changed here hashes to the same strength as a brand new one.
     const newHash = await bcrypt.hash(newPassword, 12);
-    await pool.query('UPDATE users SET password_hash = $1 WHERE id = $2', [newHash, req.user.id]);
+    // Raising token_version signs out every other device, so whoever had the old
+    // password (or a copied token) is out at once (SR-11). This device gets a
+    // fresh token and stays signed in.
+    const { rows: [updated] } = await pool.query(
+      'UPDATE users SET password_hash = $1, token_version = token_version + 1 WHERE id = $2 RETURNING id, token_version',
+      [newHash, req.user.id]
+    );
 
-    res.json({ success: true });
+    res.json({ success: true, token: generateToken(updated) });
   } catch (err) {
     console.error('Change password error:', err);
     res.status(500).json({ error: 'Failed to change your password. Please try again.' });
@@ -1412,11 +1446,13 @@ router.put('/change-password', requireAuth, limits.changePassword, async (req, r
 });
 
 // Search seed_tracks by artist or title
-router.get('/search', async (req, res) => {
+router.get('/search', limits.search, async (req, res) => {
   const { q, type, genres } = req.query;
   if (!q || q.trim().length < 2) {
     return res.status(400).json({ error: 'Query must be at least 2 characters.' });
   }
+  // Long search text makes fuzzy matching slow for no benefit (SR-29)
+  if (q.length > 100) return res.status(400).json({ error: 'Search text is too long (100 characters at most).' });
 
   // ── Optional genre filter, shared with Discovery's selectedGenres — applied only
   // to the artist/album/track branches below (musician/user results have no genre
@@ -1812,7 +1848,7 @@ router.delete('/users/:username/follow', requireAuth, async (req, res) => {
 });
 
 // Get random tracks for discovery
-router.get('/tracks/random', async (req, res) => {
+router.get('/tracks/random', limits.catalog, async (req, res) => {
   const { limit = 10 } = req.query;
   try {
     const result = await pool.query(
@@ -1820,7 +1856,7 @@ router.get('/tracks/random', async (req, res) => {
        FROM seed_tracks
        ORDER BY RANDOM()
        LIMIT $1`,
-      [parseInt(limit)]
+      [clampLimit(limit)]
     );
     const tracks = result.rows.map(buildTrackUrls);
     res.json({ tracks });
@@ -1860,7 +1896,7 @@ router.get('/albums/discover', requireAuth, async (req, res) => {
       // A place filter that resolved to nothing (e.g. "near me" with no home
       // city saved) must return nothing, not silently fall back to everywhere.
       conds.push(placeFilterRequested ? (geo.specsSql(placeSpecs, params) || 'FALSE') : 'TRUE');
-      params.push(parseInt(limit) * 3);
+      params.push(clampLimit(limit) * 3);
 
       result = await pool.query(
         `SELECT DISTINCT ON (artist, album)
@@ -1907,7 +1943,7 @@ router.get('/albums/discover', requireAuth, async (req, res) => {
             LIMIT 1000
           ) randomized
           LIMIT $1`,
-          [parseInt(limit) * 3]
+          [clampLimit(limit) * 3]
         );
       } else {
         // ── Weighted query: favorite artists OR history artists OR history genres, favorites get priority via UNION ordering ──
@@ -1942,13 +1978,13 @@ router.get('/albums/discover', requireAuth, async (req, res) => {
           ) AS combined
           ORDER BY weight DESC, RANDOM()
           LIMIT $5`,
-          [favoriteArtists, historyArtists, parseInt(limit) * 2, historyGenres, parseInt(limit) * 3]
+          [favoriteArtists, historyArtists, clampLimit(limit) * 2, historyGenres, clampLimit(limit) * 3]
         );
       }
     }
 
     // ── Shuffle and trim to requested limit, resolve real cover/audio URLs ──
-    const shuffled = result.rows.sort(() => Math.random() - 0.5).slice(0, parseInt(limit));
+    const shuffled = result.rows.sort(() => Math.random() - 0.5).slice(0, clampLimit(limit));
 
     const albums = shuffled.map(row => ({
       artist: row.artist,
@@ -1966,7 +2002,7 @@ router.get('/albums/discover', requireAuth, async (req, res) => {
 });
 
 // Get full artist detail — albums grouped, plus tags
-router.get('/artists/detail', async (req, res) => {
+router.get('/artists/detail', limits.catalog, async (req, res) => {
   const { name } = req.query;
   if (!name || !name.trim()) {
     return res.status(400).json({ error: 'Artist name is required.' });
@@ -2041,7 +2077,7 @@ router.get('/artists/detail', async (req, res) => {
 });
 
 // Get full album detail — tracklist in order
-router.get('/albums/detail', async (req, res) => {
+router.get('/albums/detail', limits.catalog, async (req, res) => {
   const { artist, album } = req.query;
   if (!artist || !album) {
     return res.status(400).json({ error: 'Artist and album are required.' });
@@ -2088,7 +2124,7 @@ router.get('/albums/detail', async (req, res) => {
 });
 
 // Get random albums for discovery (one random track per album for preview audio)
-router.get('/albums/random', async (req, res) => {
+router.get('/albums/random', limits.catalog, async (req, res) => {
   const { limit = 15 } = req.query;
   try {
     const result = await pool.query(
@@ -2098,11 +2134,11 @@ router.get('/albums/random', async (req, res) => {
        WHERE album IS NOT NULL AND album != ''
        ORDER BY artist, album, RANDOM()
        LIMIT $1`,
-      [parseInt(limit) * 3] // overfetch since we'll shuffle and trim after grouping
+      [clampLimit(limit) * 3] // overfetch since we'll shuffle and trim after grouping
     );
 
     // ── Shuffle the album list and trim to requested limit ──
-    const shuffled = result.rows.sort(() => Math.random() - 0.5).slice(0, parseInt(limit));
+    const shuffled = result.rows.sort(() => Math.random() - 0.5).slice(0, clampLimit(limit));
 
     const albums = shuffled.map(row => ({
       artist: row.artist,
@@ -2120,7 +2156,7 @@ router.get('/albums/random', async (req, res) => {
 });
 
 // Get tracks similar to a given track, based on genre and similar_artist
-router.get('/tracks/similar', async (req, res) => {
+router.get('/tracks/similar', limits.catalog, async (req, res) => {
   const { artist, genre, limit = 8 } = req.query;
 
   try {
@@ -2163,7 +2199,7 @@ router.get('/tracks/similar', async (req, res) => {
       ? `(${conditions.slice(0, -1).filter((_, i) => i < conditions.length - (artist ? 1 : 0)).join(' OR ')})${artist ? ` AND ${conditions[conditions.length - 1]}` : ''}`
       : conditions[0];
 
-    params.push(parseInt(limit));
+    params.push(clampLimit(limit));
     const limitParam = paramIndex;
 
     const result = await pool.query(
@@ -2184,9 +2220,9 @@ router.get('/tracks/similar', async (req, res) => {
 });
 
 // Search unique artists from seed_tracks
-router.get('/artists/search', async (req, res) => {
+router.get('/artists/search', limits.search, async (req, res) => {
   const { q } = req.query;
-  if (!q || q.trim().length < 2) {
+  if (!q || q.trim().length < 2 || q.length > 100) {
     return res.status(400).json({ artists: [] });
   }
   try {
@@ -2217,7 +2253,7 @@ router.get('/artists/search', async (req, res) => {
 });
 
 // New releases — most recently seeded tracks
-router.get('/tracks/new-releases', async (req, res) => {
+router.get('/tracks/new-releases', limits.catalog, async (req, res) => {
   const { limit = 10 } = req.query;
   try {
     const result = await pool.query(
@@ -2225,7 +2261,7 @@ router.get('/tracks/new-releases', async (req, res) => {
        FROM seed_tracks
        ORDER BY created_at DESC
        LIMIT $1`,
-      [parseInt(limit)]
+      [clampLimit(limit)]
     );
     const tracks = result.rows.map(buildTrackUrls);
     res.json({ tracks });
@@ -2236,7 +2272,7 @@ router.get('/tracks/new-releases', async (req, res) => {
 });
 
 // Suggested tracks by genre
-router.get('/tracks/suggested', async (req, res) => {
+router.get('/tracks/suggested', limits.catalog, async (req, res) => {
   const { genres, limit = 10 } = req.query;
   try {
     let result;
@@ -2248,7 +2284,7 @@ router.get('/tracks/suggested', async (req, res) => {
          WHERE genre = ANY($1)
          ORDER BY RANDOM()
          LIMIT $2`,
-        [genreList, parseInt(limit)]
+        [genreList, clampLimit(limit)]
       );
     } else {
       result = await pool.query(
@@ -2256,7 +2292,7 @@ router.get('/tracks/suggested', async (req, res) => {
          FROM seed_tracks
          ORDER BY RANDOM()
          LIMIT $1`,
-        [parseInt(limit)]
+        [clampLimit(limit)]
       );
     }
     const tracks = result.rows.map(buildTrackUrls);
@@ -2397,7 +2433,7 @@ router.get('/history/recent', requireAuth, async (req, res) => {
       }
     }
 
-    const trimmed = deduped.slice(0, parseInt(limit));
+    const trimmed = deduped.slice(0, clampLimit(limit));
 
     // ── Look up real cover/filename for each track from seed_tracks, then resolve real URLs ──
     const tracks = await Promise.all(trimmed.map(async (row) => {
@@ -2461,7 +2497,7 @@ router.get('/home/feed', requireAuth, async (req, res) => {
            WHERE artist = ANY($1)
            ORDER BY RANDOM()
            LIMIT $2`,
-          [favoriteArtists, parseInt(limit)]
+          [favoriteArtists, clampLimit(limit)]
         );
       } else {
         fallbackResult = await pool.query(
@@ -2470,7 +2506,7 @@ router.get('/home/feed', requireAuth, async (req, res) => {
            FROM seed_tracks
            ORDER BY RANDOM()
            LIMIT $1`,
-          [parseInt(limit)]
+          [clampLimit(limit)]
         );
       }
 
@@ -2488,7 +2524,7 @@ router.get('/home/feed', requireAuth, async (req, res) => {
     }
 
     // ── For each history track, fetch a small batch of similar tracks ──
-    const tracksPerSeed = Math.max(2, Math.ceil(parseInt(limit) / historyTracks.length));
+    const tracksPerSeed = Math.max(2, Math.ceil(clampLimit(limit) / historyTracks.length));
     const seen = new Set();
     const allTracks = [];
 
@@ -2530,7 +2566,7 @@ router.get('/home/feed', requireAuth, async (req, res) => {
     }
 
     // ── Shuffle the merged pool and trim to requested limit ──
-    const shuffled = allTracks.sort(() => Math.random() - 0.5).slice(0, parseInt(limit));
+    const shuffled = allTracks.sort(() => Math.random() - 0.5).slice(0, clampLimit(limit));
     res.json({ tracks: shuffled });
 
   } catch (err) {

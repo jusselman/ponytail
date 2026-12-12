@@ -319,8 +319,7 @@ const SignupScreen = ({ setLocalScreen, showNotice }) => {
 
   const handleSignup = async () => {
     try {
-      const data = await register(form.email, form.username, form.password);
-      console.log('Registered successfully:', data.user);
+      await register(form.email, form.username, form.password);
       setLocalScreen("login");
     } catch (err) {
       if (!err.response) {

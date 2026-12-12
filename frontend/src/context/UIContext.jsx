@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, useCallback, useEffect, useRef } from "react";
+import axios from "axios";
 import { getMyPlaylists } from "../services/playlistService";
 import { getUnreadCount } from "../services/messageService";
 import { getMyUploads, logout, accountIdOf } from "../services/authService";
@@ -162,9 +163,9 @@ export function UIProvider({ children, setScreen, screen }) {
   // login (normal logout); a tab that was signed out by another tab leaves it,
   // because it now belongs to the other tab's account (SR-51). ──
   const [signedOutNotice, setSignedOutNotice] = useState(null);
-  const endSession = useCallback(async ({ forgetLogin = true, notice = null } = {}) => {
+  const endSession = useCallback(async ({ forgetLogin = true, notice = null, revoke = true } = {}) => {
     resetPlayer();
-    if (forgetLogin) await logout();
+    if (forgetLogin) await logout({ revoke });
     clearRadioSession();
     resetSession();
     setSignedOutNotice(notice);
@@ -201,6 +202,65 @@ export function UIProvider({ children, setScreen, screen }) {
     };
     window.addEventListener("storage", onStorage);
     return () => window.removeEventListener("storage", onStorage);
+  }, [endSession]);
+
+  // ── When the server refuses this login (expired, cancelled by signing out or
+  // changing the password elsewhere, account deleted or suspended), go back to
+  // the login screen and say why, instead of leaving screens empty or broken
+  // (SECURITY_RISKS.md SR-48). Only the codes the server's sign-in check sends
+  // count: a wrong password in a form is a 400 and is left to that form.
+  // Covers both axios (the services) and fetch (a few screens). ──
+  const endingRef = useRef(false);
+  useEffect(() => {
+    const API_PREFIX = "http://localhost:5000/api/";
+    const ENDED = {
+      SESSION_ENDED: { title: "You've been signed out", message: "Your session ended, or you signed out on another device. Sign in again to keep listening." },
+      NO_ACCOUNT: { title: "You've been signed out", message: "This account no longer exists." },
+      SUSPENDED: { title: "Account suspended", message: "This account has been suspended. If you think this is a mistake, email support@ponytail.app." },
+    };
+    const handle = (url, status, code, hadLogin) => {
+      if (!hadLogin || !String(url || "").startsWith(API_PREFIX)) return;
+      if (String(url).includes("/auth/logout")) return;   // signing out anyway
+      if (!(status === 401 || status === 403) || !ENDED[code]) return;
+      if (endingRef.current || !SIGNED_IN_SCREENS.includes(screenRef.current)) return;
+      endingRef.current = true;
+      // The server already refused the login, so there's nothing to cancel there
+      endSession({ notice: ENDED[code], revoke: false }).finally(() => { endingRef.current = false; });
+    };
+    const hasAuth = (headers) => {
+      if (!headers) return false;
+      if (typeof headers.get === "function") return Boolean(headers.get("Authorization"));
+      return Boolean(headers.Authorization || headers.authorization);
+    };
+
+    const interceptor = axios.interceptors.response.use(
+      (response) => response,
+      (error) => {
+        const r = error?.response;
+        if (r) handle(error.config?.url, r.status, r.data?.code, hasAuth(error.config?.headers));
+        return Promise.reject(error);
+      }
+    );
+
+    let restoreFetch = null;
+    if (typeof window !== "undefined" && typeof window.fetch === "function") {
+      const originalFetch = window.fetch;
+      window.fetch = async (input, init) => {
+        const res = await originalFetch(input, init);
+        if (res.status === 401 || res.status === 403) {
+          const url = typeof input === "string" ? input : input?.url;
+          const hadLogin = hasAuth(init?.headers) || hasAuth(input?.headers);
+          res.clone().json().then((body) => handle(url, res.status, body?.code, hadLogin)).catch(() => {});
+        }
+        return res;
+      };
+      restoreFetch = () => { window.fetch = originalFetch; };
+    }
+
+    return () => {
+      axios.interceptors.response.eject(interceptor);
+      if (restoreFetch) restoreFetch();
+    };
   }, [endSession]);
 
   return (

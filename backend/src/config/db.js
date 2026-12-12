@@ -3,6 +3,10 @@ require('dotenv').config();
 
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
+  // No single query may run longer than 15 seconds: a slow or abusive search
+  // can't tie up the database (SECURITY_RISKS.md SR-29). Scripts that need
+  // longer (migrations, repairs) run through psql, not through this pool.
+  statement_timeout: 15000,
 });
 
 // ── Test connection on startup ──

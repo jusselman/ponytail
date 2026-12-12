@@ -349,7 +349,6 @@ const AVATAR_MAX_BYTES = 5 * 1024 * 1024; // matches the server's limit
 const handleImageChange = async (e) => {
   const file = e.target.files[0];
   e.target.value = ""; // so picking the same file again still triggers a change
-  const dialog = useDialog({ isOpen: isProfileOpen, onClose: closeProfile, label: "Your profile" });
   if (!file) return;
 
   // Check before uploading, the same way every other image picker does
@@ -396,6 +395,7 @@ const handleImageChange = async (e) => {
   }
 };
 
+  const dialog = useDialog({ isOpen: isProfileOpen, onClose: closeProfile, label: "Your profile" });
   return (
     <>
       {/* Backdrop */}

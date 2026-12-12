@@ -20,6 +20,9 @@ const colors = {
 export default function DeleteAccountModal({ isOpen, onCancel, onConfirmDelete }) {
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState(null);
+  // Asked for again here, so a borrowed laptop or a copied login isn't enough
+  // to wipe the account (SECURITY_RISKS.md SR-37)
+  const [password, setPassword] = useState("");
 
   // ── Reset stale error/loading state if the sheet is closed (e.g. via Cancel)
   // and reopened later. ──
@@ -27,17 +30,19 @@ export default function DeleteAccountModal({ isOpen, onCancel, onConfirmDelete }
     if (!isOpen) {
       setDeleting(false);
       setError(null);
+      setPassword("");
     }
   }, [isOpen]);
 
   const handleConfirm = async () => {
+    if (!password || deleting) return;
     setDeleting(true);
     setError(null);
     try {
       // Expected to also handle post-delete cleanup/navigation on success —
       // this component unmounts along with the rest of the authenticated
       // screen tree once that happens, so nothing further to do here.
-      await onConfirmDelete();
+      await onConfirmDelete(password);
     } catch (err) {
       setError(err.response?.data?.error || "Could not delete your account. Please try again.");
       setDeleting(false);
@@ -99,6 +104,28 @@ export default function DeleteAccountModal({ isOpen, onCancel, onConfirmDelete }
           This action cannot be undone.
         </div>
 
+        <label htmlFor="delete-account-password" style={{
+          alignSelf: "stretch", fontSize: "12px", color: colors.muted,
+          fontFamily: "'Kanit', sans-serif", marginBottom: "6px",
+        }}>
+          Enter your password to confirm
+        </label>
+        <input
+          id="delete-account-password"
+          type="password"
+          autoComplete="current-password"
+          value={password}
+          onChange={(e) => { setPassword(e.target.value); setError(null); }}
+          onKeyDown={(e) => { if (e.key === "Enter") handleConfirm(); }}
+          disabled={deleting}
+          style={{
+            alignSelf: "stretch", boxSizing: "border-box", padding: "12px 16px",
+            borderRadius: "12px", border: `1.5px solid ${colors.border}`,
+            backgroundColor: "#1f1f1f", color: colors.text, fontSize: "15px",
+            fontFamily: "'Kanit', sans-serif", marginBottom: "16px", outline: "none",
+          }}
+        />
+
         {error && (
           <div role="alert" style={{
             fontSize: "12px", color: colors.danger, fontFamily: "'Kanit', sans-serif",
@@ -110,12 +137,12 @@ export default function DeleteAccountModal({ isOpen, onCancel, onConfirmDelete }
 
         <button
           onClick={handleConfirm}
-          disabled={deleting}
+          disabled={deleting || !password}
           style={{
             width: "100%", padding: "13px", borderRadius: "50px", border: "none",
-            backgroundColor: deleting ? "rgba(255,107,107,0.5)" : colors.danger,
+            backgroundColor: deleting || !password ? "rgba(255,107,107,0.5)" : colors.danger,
             color: "#1a1a1a", fontSize: "15px", fontWeight: "700",
-            cursor: deleting ? "not-allowed" : "pointer",
+            cursor: deleting || !password ? "not-allowed" : "pointer",
             fontFamily: "'Kanit', sans-serif", marginBottom: "10px",
             transition: "opacity 0.2s ease",
           }}

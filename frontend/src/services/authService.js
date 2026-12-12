@@ -41,10 +41,24 @@ export const accountKey = async (base) => {
   return id ? `${base}:${id}` : null;
 };
 
-// Logout: forget the token and this account's saved card on this device.
+// Logout: cancel the login on the server, then forget the token and this
+// account's saved card on this device.
 // "Loved" stays, stored under the account, for when they sign back in. The
 // two unscoped names are from before data was kept per account.
-export const logout = async () => {
+export const logout = async ({ revoke = true } = {}) => {
+  // Tell the server to cancel this login, so a copy of the token left in the
+  // browser stops working (SECURITY_RISKS.md SR-11). Best effort, at most 4
+  // seconds: being offline must never stop someone from signing out here.
+  // Skipped when the server already refused the session (SR-48).
+  const token = await getToken();
+  if (revoke && token) {
+    try {
+      await axios.post(`${API_URL}/auth/logout`, null, {
+        headers: { Authorization: `Bearer ${token}` },
+        timeout: 4000,
+      });
+    } catch { /* already signed out on the server, or offline */ }
+  }
   const cardKey = await accountKey('ponytail_saved_card');
   await AsyncStorage.multiRemove([
     'ponytail_token',
@@ -247,10 +261,12 @@ export const updateProfile = async (data) => {
 // the shared catalog stays intact for everyone else. Does not clear the local
 // token itself — the caller (SettingsPanel's delete-account flow) does that
 // via logout() afterward, same as the rest of its cleanup.
-export const deleteAccount = async () => {
+// The current password is required (SECURITY_RISKS.md SR-37).
+export const deleteAccount = async (password) => {
   const token = await getToken();
   const response = await axios.delete(`${API_URL}/auth/account`, {
     headers: { Authorization: `Bearer ${token}` },
+    data: { password },
   });
   return response.data;
 };
@@ -265,6 +281,9 @@ export const changePassword = async (currentPassword, newPassword) => {
   }, {
     headers: { Authorization: `Bearer ${token}` },
   });
+  // Changing the password signs out every other device and sends this one a
+  // fresh login, which replaces the old one here (SR-11)
+  if (response.data?.token) await AsyncStorage.setItem('ponytail_token', response.data.token);
   return response.data;
 };
 

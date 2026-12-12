@@ -1,5 +1,6 @@
 const bcrypt = require('bcrypt');
-const jwt = require('jsonwebtoken');
+const { generateToken } = require('../utils/tokens');
+const { emailError, passwordError } = require('../utils/validate');
 const db = require('../config/db');
 const { cityLabel } = require('../services/geo');
 const { normalizeEmail } = require('../utils/email');
@@ -8,14 +9,6 @@ const { assertUsernameAvailable, normalizeUsername } = require('../services/user
 const { assertNameAvailable, effectiveName, sendNameError, NameError } = require('../services/artistIdentity');
 const { MIN_SIGNUP_AGE, ageOn } = require('../utils/age');
 const { SUSPENDED_MESSAGE } = require('../middleware/authMiddleware');
-
-const generateToken = (user) => {
-  return jwt.sign(
-    { id: user.id, email: user.email },
-    process.env.JWT_SECRET,
-    { expiresIn: process.env.JWT_EXPIRES_IN }
-  );
-};
 
 // POST /api/auth/register
 const register = async (req, res) => {
@@ -41,6 +34,9 @@ const register = async (req, res) => {
   if (age < MIN_SIGNUP_AGE) return res.status(403).json({ error: "Sorry, you can't create a Ponytail account.", code: 'AGE' });
 
   const email = normalizeEmail(rawEmail);
+  // Email format and password length, checked here and not only in the app (SR-38)
+  const badInput = emailError(email) || passwordError(password);
+  if (badInput) return res.status(400).json({ error: badInput, code: 'INVALID_SIGNUP' });
   // Usernames are chosen at signup, stored in lower case and compared ignoring
   // capitals (SECURITY_RISKS.md SR-35, SR-42); the rules are in services/usernames.js
   const username = normalizeUsername(rawUsername);
@@ -96,7 +92,7 @@ const register = async (req, res) => {
                           birth_date)
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)
        RETURNING id, email, username, display_name, is_artist,
-                 location, genre, subgenre, mood, sound_description, created_at`,
+                 location, genre, subgenre, mood, sound_description, created_at, token_version`,
       [
         email, username, display_name || username, password_hash, Boolean(is_artist),
         locationLabel, genre || null, subgenre || null, mood || null, trimmedSoundDescription,
@@ -105,14 +101,18 @@ const register = async (req, res) => {
       ]
     );
 
-    const user = result.rows[0];
-    const token = generateToken(user);
+    const { token_version, ...user } = result.rows[0];
+    const token = generateToken({ id: user.id, token_version });
 
     res.status(201).json({ token, user });
   } catch (err) {
     if (sendNameError(res, err)) return;
-    // Two signups racing for the same artist name: the unique index catches it
-    if (err.code === '23505') return res.status(409).json({ error: 'That name or username is already taken.', code: 'NAME_TAKEN' });
+    // Two signups racing for the same email or name: a unique index catches the
+    // second one. Say which, rather than always blaming the name (SR-40).
+    if (err.code === '23505') {
+      if (/email/i.test(err.constraint || '')) return res.status(409).json({ error: 'An account with that email already exists.' });
+      return res.status(409).json({ error: 'That name or username is already taken.', code: 'NAME_TAKEN' });
+    }
     console.error('Register error:', err);
     res.status(500).json({ error: 'Something went wrong. Please try again.' });
   }
