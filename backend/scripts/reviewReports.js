@@ -127,6 +127,13 @@ const show = async (id) => {
   if (r.reason === 'self_harm') {
     console.log('\n  SELF-HARM: if anyone may be in immediate danger, contact emergency services first.');
   }
+  if (r.reason === 'copyright' && r.target_type === 'track') {
+    console.log('\n  COPYRIGHT: an in-app report is not a legal notice. If the reporter is the owner, ask them to send');
+    console.log('  a full notice to the copyright address (Help Center > Copyright), then act on it with');
+    console.log(`    node scripts/copyright.js takedown report:${String(r.id).slice(0, 8)} --from "Name" --email ... --work "..." --complete`);
+    console.log('  If the infringement is obvious anyway (a famous song uploaded by someone else), take it down the');
+    console.log('  same way with the details you have, so it is recorded and counts toward the repeat-infringer limit.');
+  }
 };
 
 const remove = async (id, note) => {

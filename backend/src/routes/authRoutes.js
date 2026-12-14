@@ -120,6 +120,12 @@ router.post(
       const title = cleanLine(req.body.title, LIMITS.trackTitle);
       const album = cleanLine(req.body.album, LIMITS.album) || null;
       if (!title) return res.status(400).json({ error: 'Title is required.' });
+      // The uploader confirms they hold the rights, every time, and the moment is
+      // kept with the track (Terms section 3; scripts/copyright.js). The files
+      // already received are removed by verifyUploads when this refuses.
+      if (req.body.rights_confirmed !== 'true') {
+        return res.status(400).json({ error: 'Please confirm you have the rights to upload this track.', code: 'RIGHTS_NOT_CONFIRMED' });
+      }
 
       const artistName = account.display_name || account.username;
       const uploadedAudioUrl = `http://localhost:5000/uploads/${audioFile.filename}`;
@@ -143,9 +149,10 @@ router.post(
         `INSERT INTO seed_tracks
            (title, artist, album, genre, subgenre, mood, tag5, location,
             uploader_user_id, is_user_upload, uploaded_audio_url, uploaded_cover_url,
-            location_lat, location_lng, location_country, location_region)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, TRUE, $10, $11, $12, $13, $14, $15)
+            location_lat, location_lng, location_country, location_region, rights_confirmed_at)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, TRUE, $10, $11, $12, $13, $14, $15, NOW())
          ON CONFLICT (title, artist) DO UPDATE SET
+           rights_confirmed_at = NOW(),
            album = EXCLUDED.album,
            genre = EXCLUDED.genre,
            subgenre = EXCLUDED.subgenre,

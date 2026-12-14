@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { SUPPORT_EMAIL } from "../constants/legal";
+import { SUPPORT_EMAIL, COPYRIGHT_EMAIL } from "../constants/legal";
 import CrisisResources from "./CrisisResources";
 import { pressable } from '../utils/a11y';
 
@@ -102,6 +102,23 @@ const FAQ_SECTIONS = [
       {
         q: "Can I remove a track after uploading it?",
         a: "Yes, anytime, from My Music. It's removed from Ponytail right away, including from other people's playlists.",
+      },
+    ],
+  },
+  {
+    section: "Copyright",
+    items: [
+      {
+        q: "Someone uploaded my music. How do I get it removed?",
+        a: `Send a copyright notice to ${COPYRIGHT_EMAIL}. Include: your signature (typing your full name is fine); the work you own; a link to the track on Ponytail; your name, address, phone number, and email; a statement that you believe in good faith the use isn't authorized by you, your agent, or the law; and a statement that your notice is accurate and, under penalty of perjury, that you're the owner or authorized to act for them. We remove the track once we have a complete notice. You can also tap Report on the track, but a full notice is what lets us act on a copyright claim.`,
+      },
+      {
+        q: "My track was removed for copyright. What can I do?",
+        a: `If you believe it was a mistake, send a counter-notice to ${COPYRIGHT_EMAIL}. Include: your signature; the track that was removed; a statement under penalty of perjury that you believe in good faith it was removed by mistake or misidentification; your name, address, and phone number; and a statement that you consent to the federal district court for your address and will accept service from the person who sent the notice. We send it to them, and unless they tell us they've gone to court, we put the track back 10 to 14 business days later.`,
+      },
+      {
+        q: "What happens if I keep getting copyright notices?",
+        a: "Each notice that isn't successfully disputed counts against your account. After three, the account is closed (Terms of Service, section 5). False notices or counter-notices can make the sender liable for damages.",
       },
     ],
   },

@@ -68,10 +68,13 @@ export default function UploadTrackPanel({ isOpen, onClose, onUploaded }) {
   const [coverPreviewUrl, setCoverPreviewUrl] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState(null);
+  // Asked on every upload: the uploader confirms they hold the rights (Terms section 3)
+  const [rightsConfirmed, setRightsConfirmed] = useState(false);
   const audioInputRef = useRef(null);
   const coverInputRef = useRef(null);
 
   const resetForm = () => {
+    setRightsConfirmed(false);
     setTitle("");
     setAlbum("");
     setAudioFile(null);
@@ -125,7 +128,7 @@ export default function UploadTrackPanel({ isOpen, onClose, onUploaded }) {
   };
 
   const trimmedTitle = title.trim();
-  const canSubmit = trimmedTitle.length > 0 && Boolean(audioFile) && !submitting;
+  const canSubmit = trimmedTitle.length > 0 && Boolean(audioFile) && rightsConfirmed && !submitting;
 
   const handleSubmit = async () => {
     if (!canSubmit) return;
@@ -137,6 +140,7 @@ export default function UploadTrackPanel({ isOpen, onClose, onUploaded }) {
         album: album.trim() || null,
         audioFile,
         coverFile,
+        rightsConfirmed,
       });
       onUploaded?.(track);
       resetForm();
@@ -319,6 +323,28 @@ export default function UploadTrackPanel({ isOpen, onClose, onUploaded }) {
           <div style={{ fontSize: "11px", color: colors.muted, fontFamily: "'Kanit', sans-serif", marginBottom: "16px", lineHeight: 1.5 }}>
             Genre, mood, and location are pulled from your artist profile and applied automatically.
           </div>
+
+          {/* ── Rights confirmation: required for every upload, and recorded with
+          the track on the server (Terms section 3, copyright takedowns) ── */}
+          <label style={{
+            display: "flex", alignItems: "flex-start", gap: "10px", marginBottom: "16px",
+            cursor: submitting ? "default" : "pointer",
+            fontSize: "12.5px", color: colors.text, fontFamily: "'Kanit', sans-serif", lineHeight: 1.5,
+          }}>
+            <input
+              type="checkbox"
+              checked={rightsConfirmed}
+              onChange={(e) => setRightsConfirmed(e.target.checked)}
+              disabled={submitting}
+              style={{ marginTop: "3px", width: "16px", height: "16px", accentColor: colors.teal, flexShrink: 0 }}
+            />
+            <span>
+              I own or have permission for everything in this track (the recording, the song, any samples, and the cover art), and no deal I've signed stops me from posting it.
+              <span style={{ display: "block", color: colors.muted, fontSize: "11.5px", marginTop: "2px" }}>
+                Tracks that break copyright are removed, and accounts with repeated copyright notices are closed.
+              </span>
+            </span>
+          </label>
 
           {error && (
             <div role="alert" style={{ fontSize: "12px", color: colors.danger, fontFamily: "'Kanit', sans-serif", marginBottom: "16px", textAlign: "center" }}>

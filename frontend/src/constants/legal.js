@@ -12,3 +12,8 @@ export const MIN_SIGNUP_AGE = 13;
 // Where people reach a person. Confirm this mailbox exists and is checked before
 // launch: the Help Center, Terms and Privacy Policy all point to it.
 export const SUPPORT_EMAIL = "support@ponytail.app";
+
+// Where copyright notices and counter-notices go (Terms section 5). Must match
+// the designated agent registered with the US Copyright Office, and
+// COPYRIGHT_EMAIL for backend/scripts/copyright.js.
+export const COPYRIGHT_EMAIL = "copyright@ponytail.app";

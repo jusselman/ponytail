@@ -18,3 +18,7 @@ backend/assets/uploads/
 *.dump
 *.backup
 *DB-*.sql
+
+# Tracks taken down for copyright, held until a counter-notice or the end of
+# the dispute (scripts/copyright.js). Never commit or serve these.
+backend/assets/copyright_hold/

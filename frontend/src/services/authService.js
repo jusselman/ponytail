@@ -173,7 +173,7 @@ export const unfollowUser = async (username) => {
 // No genre field here anymore — the backend stamps genre/subgenre/mood/tag5/location
 // onto every upload from the musician's own profile (set during onboarding), so the
 // catalog row matches the same tag vocabulary without asking again per track.
-export const uploadTrack = async ({ title, album, audioFile, coverFile }) => {
+export const uploadTrack = async ({ title, album, audioFile, coverFile, rightsConfirmed = false }) => {
   const token = await getToken();
 
   const formData = new FormData();
@@ -181,6 +181,8 @@ export const uploadTrack = async ({ title, album, audioFile, coverFile }) => {
   if (album) formData.append('album', album);
   formData.append('audio', audioFile);
   if (coverFile) formData.append('cover', coverFile);
+  // The uploader's confirmation that they hold the rights (Terms section 3)
+  formData.append('rights_confirmed', rightsConfirmed ? 'true' : 'false');
 
   const response = await axios.post(`${API_URL}/auth/tracks/upload`, formData, {
     headers: { Authorization: `Bearer ${token}` },
