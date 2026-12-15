@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useUI } from '../context/UIContext';
-import { deleteAccount } from '../services/authService';
+import { deleteAccount, downloadMyData } from '../services/authService';
 import EditProfilePanel from './EditProfilePanel';
 import ChangePasswordPanel from './ChangePasswordPanel';
 import HelpCenterPanel from './HelpCenterPanel';
@@ -89,6 +89,8 @@ const SETTINGS = [
     section: "Privacy",
     items: [
       { label: "Blocked Users", icon: "block" },
+      // A copy of everything Ponytail holds about you (Privacy Policy section 7)
+      { label: "Download My Data", icon: "download" },
     ],
   },
   {
@@ -124,6 +126,7 @@ const SettingIcon = ({ type, danger }) => {
   const stroke = danger ? "#ff6b6b" : colors.muted;
   const icons = {
     user: <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z" stroke={stroke} strokeWidth="1.8" strokeLinecap="round" />,
+    download: <><path d="M12 3v12" stroke={stroke} strokeWidth="1.8" strokeLinecap="round" /><path d="M7 10l5 5 5-5" stroke={stroke} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /><path d="M4 19h16" stroke={stroke} strokeWidth="1.8" strokeLinecap="round" /></>,
     lock: <><rect x="3" y="11" width="18" height="11" rx="2" stroke={stroke} strokeWidth="1.8" /><path d="M7 11V7a5 5 0 0 1 10 0v4" stroke={stroke} strokeWidth="1.8" strokeLinecap="round" /></>,
     bell: <><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0" stroke={stroke} strokeWidth="1.8" strokeLinecap="round" /></>,
     pin: <><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" stroke={stroke} strokeWidth="1.8" /><circle cx="12" cy="9" r="2.5" stroke={stroke} strokeWidth="1.8" /></>,
@@ -193,6 +196,7 @@ export default function SettingsPanel() {
     if (label === "My Music") return `${myUploads.length} track${myUploads.length === 1 ? "" : "s"}`;
     if (label === "My Playlists") return `${myPlaylists.length}`;
     if (label === "Blocked Users") return blockedCount ? `${blockedCount}` : null;
+    if (label === "Download My Data") return exportStatus;
     return null;
   };
 
@@ -231,6 +235,19 @@ export default function SettingsPanel() {
   // can't-be-undone confirmation (with the anxious pony) appear. ──
   const [isDeleteStep1Open, setIsDeleteStep1Open] = useState(false);
   const [isDeleteStep2Open, setIsDeleteStep2Open] = useState(false);
+
+  // ── Download My Data: shows its progress in the row itself ──
+  const [exportStatus, setExportStatus] = useState(null);
+  const handleDownloadData = async () => {
+    if (exportStatus === "Preparing…") return;
+    setExportStatus("Preparing…");
+    try {
+      await downloadMyData();
+      setExportStatus("Downloaded");
+    } catch (err) {
+      setExportStatus(err.response?.status === 429 ? "Try again later" : "Couldn't download");
+    }
+  };
 
   // ── Shared cleanup for both logging out and finishing an account deletion:
   // clears the stored auth token, resets the shared UIContext user/avatar/
@@ -336,6 +353,7 @@ export default function SettingsPanel() {
                     if (item.label === "My Music") setIsMyMusicOpen(true);
                     if (item.label === "My Playlists") setIsMyPlaylistsOpen(true);
                     if (item.label === "Blocked Users") setIsBlockedOpen(true);
+                    if (item.label === "Download My Data") handleDownloadData();
                   })}
                   {...(group.toggleOnly ? { role: "switch", "aria-checked": !!notifications[item.label] } : {})}
                   style={{

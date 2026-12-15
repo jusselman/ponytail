@@ -76,11 +76,13 @@ const messaging = make({ windowMs: MINUTE, limit: 30, byAccount: true, message: 
 // catalog; well above what a person scrolling does, far below a scraper (SR-29)
 // Renewing the 15-minute login: a tab does it about 4 times an hour
 const sessionRefresh = make({ windowMs: 15 * MINUTE, limit: 60, message: 'Too many sign-in renewals.' });
+// Downloading your data runs many queries: a few times an hour is plenty
+const dataExport = make({ windowMs: HOUR, limit: 5, byAccount: true, message: "You've downloaded your data a few times already." });
 const search = make({ windowMs: MINUTE, limit: 120, message: 'Too many searches.' });
 const catalog = make({ windowMs: MINUTE, limit: 240, message: 'Too many requests.' });
 const reports = make({ windowMs: HOUR, limit: 30, byAccount: true, message: "You've sent a lot of reports in the last hour." });
 
 module.exports = {
   general, loginByAddress, loginByEmailAndAddress, loginByEmail, signup, nameCheck, changePassword,
-  claims, uploads, tips, posting, messaging, reports, search, catalog, sessionRefresh,
+  claims, uploads, tips, posting, messaging, reports, search, catalog, sessionRefresh, dataExport,
 };

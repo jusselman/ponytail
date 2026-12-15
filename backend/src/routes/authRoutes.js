@@ -3,6 +3,7 @@ const router = express.Router();
 const passport = require('../config/passport');
 const { generateToken } = require('../utils/tokens');
 const sessions = require('../utils/sessions');
+const { exportUserData } = require('../services/dataExport');
 const { passwordError, clampLimit } = require('../utils/validate');
 const bcrypt = require('bcrypt');
 const pool = require('../config/db');
@@ -1439,6 +1440,25 @@ router.post('/logout-everywhere', sessions.requireAppOrigin, requireAuth, async 
   } catch (err) {
     console.error('Logout everywhere error:', err);
     res.status(500).json({ error: 'Something went wrong. Please try again.' });
+  }
+});
+
+// Download My Data: a copy of everything Ponytail holds about this account
+// (Privacy Policy section 7; services/dataExport.js says what's in and out).
+// Sent as a file. Written out directly rather than with res.json, because the
+// server-wide rule that keeps birth dates out of responses (index.js) shouldn't
+// hide a person's own birth date from their own copy.
+router.get('/account/export', requireAuth, limits.dataExport, async (req, res) => {
+  try {
+    const data = await exportUserData(pool, req.user.id);
+    if (!data) return res.status(404).json({ error: 'Account not found.' });
+    const day = new Date().toISOString().slice(0, 10);
+    res.set('Content-Type', 'application/json; charset=utf-8');
+    res.set('Content-Disposition', `attachment; filename="ponytail-data-${day}.json"`);
+    res.send(JSON.stringify(data, null, 2));
+  } catch (err) {
+    console.error('Data export error:', err);
+    res.status(500).json({ error: 'Could not prepare your data. Please try again.' });
   }
 });
 

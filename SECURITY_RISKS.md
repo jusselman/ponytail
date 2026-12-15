@@ -392,6 +392,7 @@ Use managed Postgres (RDS, Supabase or Neon) with encryption at rest, automatic 
 Before launch: a privacy policy and terms of service, in-app account deletion that really deletes (SR-14, required by Apple), data export and deletion requests for CCPA (and GDPR for an EU launch), and a 13+ age gate for COPPA.
 
 ### SR-24: Monitoring and response
+- **Update 2026-12-15:** the incident-response plan is written: `BREACH_RESPONSE.md` (who does what, California's 30-day notice and 15-day Attorney General deadlines, contain / assess / notify steps). Still open: CI scanning, error monitoring, log retention, a penetration test.
 Turn on Dependabot or `npm audit` in CI, keep personal data out of logs, add error monitoring, write a short incident-response plan, and get a third-party penetration test before public launch. SOC 2 can wait until partners ask for it.
 
 ---

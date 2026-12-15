@@ -337,6 +337,31 @@ export const deleteAccount = async (password) => {
   return response.data;
 };
 
+// Download My Data: a copy of everything Ponytail holds about this account
+// (Privacy Policy section 7), saved as a JSON file. Web: the browser downloads
+// it. Returns the file name.
+export const downloadMyData = async () => {
+  const token = await getToken();
+  const response = await axios.get(`${API_URL}/auth/account/export`, {
+    headers: { Authorization: `Bearer ${token}` },
+    responseType: 'blob',
+    timeout: 60000,
+  });
+  const name = /filename="([^"]+)"/.exec(response.headers['content-disposition'] || '')?.[1]
+    || `ponytail-data-${new Date().toISOString().slice(0, 10)}.json`;
+  if (typeof document !== 'undefined') {
+    const url = URL.createObjectURL(response.data);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+  }
+  return name;
+};
+
 // Change password — works for a listener or an artist account alike. Requires
 // the current password server-side to verify identity before the new one is set.
 export const changePassword = async (currentPassword, newPassword) => {
