@@ -41,7 +41,7 @@ const FieldLabel = ({ children, top = false }) => (
 const PonytailInput = (props) => {
   const [focused, setFocused] = useState(false);
   return (
-    <input
+    <input autoComplete="off"
       aria-label={props.placeholder}
       {...props}
       onFocus={() => setFocused(true)}

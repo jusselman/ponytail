@@ -241,7 +241,7 @@ const AttachSheet = ({ open, onClose, onPick }) => {
         {tab === "tracks" ? (
           <>
             <div style={{ padding: "0 20px 10px" }}>
-              <input aria-label="Search songs, artists, albums"
+              <input autoComplete="off" aria-label="Search songs, artists, albums"
                 value={query}
                 onChange={e => setQuery(e.target.value)}
                 placeholder="Search songs, artists, albums"

@@ -74,11 +74,13 @@ const posting = make({ windowMs: 10 * MINUTE, limit: 30, byAccount: true, messag
 const messaging = make({ windowMs: MINUTE, limit: 30, byAccount: true, message: "You're sending messages very quickly." });
 // Signed-out search and catalog browsing run fuzzy searches across the whole
 // catalog; well above what a person scrolling does, far below a scraper (SR-29)
+// Renewing the 15-minute login: a tab does it about 4 times an hour
+const sessionRefresh = make({ windowMs: 15 * MINUTE, limit: 60, message: 'Too many sign-in renewals.' });
 const search = make({ windowMs: MINUTE, limit: 120, message: 'Too many searches.' });
 const catalog = make({ windowMs: MINUTE, limit: 240, message: 'Too many requests.' });
 const reports = make({ windowMs: HOUR, limit: 30, byAccount: true, message: "You've sent a lot of reports in the last hour." });
 
 module.exports = {
   general, loginByAddress, loginByEmailAndAddress, loginByEmail, signup, nameCheck, changePassword,
-  claims, uploads, tips, posting, messaging, reports, search, catalog,
+  claims, uploads, tips, posting, messaging, reports, search, catalog, sessionRefresh,
 };

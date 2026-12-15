@@ -797,7 +797,7 @@ export default function PlaylistPanel({ isOpen, onClose, onCreated, playlist }) 
                 }}>
                   Name
                 </div>
-                <input aria-label="Playlist name"
+                <input autoComplete="off" aria-label="Playlist name"
                   ref={nameInputRef}
                   type="text"
                   value={name}
@@ -991,7 +991,7 @@ export default function PlaylistPanel({ isOpen, onClose, onCreated, playlist }) 
                 <div style={{ position: "absolute", left: "14px", top: "50%", transform: "translateY(-50%)", pointerEvents: "none" }}>
                   <SearchIcon color={searchFocused ? colors.teal : colors.muted} />
                 </div>
-                <input aria-label="Find a track to add"
+                <input autoComplete="off" aria-label="Find a track to add"
                   value={query}
                   onChange={handleQueryChange}
                   onFocus={() => setSearchFocused(true)}

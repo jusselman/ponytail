@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useRef, useCallback, useEffect, useMemo } from "react";
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { getToken } from '../services/authService';
 
 const PlayerContext = createContext(null);
 const PlaybackProgressContext = createContext(null);
@@ -308,7 +309,7 @@ const playerValue = useMemo(() => ({
 // ── Record a track play in the user's permanent history ──
 const recordPlayHistory = async (track) => {
   try {
-    const token = await AsyncStorage.getItem('ponytail_token');
+    const token = await getToken();
     if (!token) return;
 
     await fetch('http://localhost:5000/api/auth/history/play', {
@@ -332,7 +333,7 @@ const recordPlayHistory = async (track) => {
 // ── Record a track tapped specifically from search results ──
 const recordSearchSelection = async (track) => {
   try {
-    const token = await AsyncStorage.getItem('ponytail_token');
+    const token = await getToken();
     if (!token) return;
 
     await fetch('http://localhost:5000/api/auth/history/search-selection', {

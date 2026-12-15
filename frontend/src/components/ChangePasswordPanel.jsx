@@ -136,6 +136,7 @@ export default function ChangePasswordPanel({ isOpen, onClose }) {
         <FieldLabel>Current Password</FieldLabel>
         <PonytailInput
           type="password"
+          autoComplete="current-password"
           placeholder="Your current password"
           aria-label="Current password"
           value={currentPassword}
@@ -145,6 +146,7 @@ export default function ChangePasswordPanel({ isOpen, onClose }) {
         <FieldLabel top>New Password</FieldLabel>
         <PonytailInput
           type="password"
+          autoComplete="new-password"
           placeholder="At least 8 characters"
           aria-label="New password"
           value={newPassword}
@@ -154,6 +156,7 @@ export default function ChangePasswordPanel({ isOpen, onClose }) {
         <FieldLabel top>Confirm New Password</FieldLabel>
         <PonytailInput
           type="password"
+          autoComplete="new-password"
           placeholder="Type it again"
           aria-label="Confirm new password"
           value={confirmPassword}

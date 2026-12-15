@@ -137,9 +137,15 @@ const INPUT_LABELS = {
   soundDescription: "A few words about your sound",
 };
 
+const AUTOCOMPLETE = { email: "email", password: "new-password", username: "nickname" };
+
 const PonytailInput = ({ name, focused, onFocus, onBlur, style, ...props }) => (
   <input
     aria-label={props["aria-label"] ?? INPUT_LABELS[name] ?? props.placeholder}
+    // Tells the browser's password manager which box is which, so it fills the
+    // sign-in boxes and leaves every other box alone (it used to drop the
+    // saved email into the search box). A call can still pass its own.
+    autoComplete={AUTOCOMPLETE[name] ?? "off"}
     style={{
       width: "100%",
       padding: "14px 16px",
@@ -230,14 +236,14 @@ const PasswordStep = ({ password, setPassword, onNext }) => {
       <div style={{ fontSize: "22px", fontWeight: "600", color: colors.text, fontFamily: "'Kanit', sans-serif", marginBottom: "12px", letterSpacing: "-0.2px", lineHeight: 1.3 }}>
         Enter a password:
       </div>
-      <input aria-label="Password" style={inputStyle("password")} placeholder="" type="password" value={password}
+      <input autoComplete="new-password" aria-label="Password" style={inputStyle("password")} placeholder="" type="password" value={password}
         onChange={e => { setPassword(e.target.value); setError(null); }}
         onFocus={() => setFocused("password")} onBlur={() => setFocused(null)} />
 
       <div style={{ fontSize: "22px", fontWeight: "600", color: colors.text, fontFamily: "'Kanit', sans-serif", marginBottom: "12px", marginTop: "28px", letterSpacing: "-0.2px", lineHeight: 1.3 }}>
         One more time:
       </div>
-      <input aria-label="Confirm password" style={inputStyle("confirm")} placeholder="" type="password" value={confirm}
+      <input autoComplete="new-password" aria-label="Confirm password" style={inputStyle("confirm")} placeholder="" type="password" value={confirm}
         onChange={e => { setConfirm(e.target.value); setError(null); }}
         onFocus={() => setFocused("confirm")} onBlur={() => setFocused(null)} />
 

@@ -1,12 +1,13 @@
 import axios from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { getToken } from './authService';
 
 // ─── Places API — backs Discovery's Place filter and the musician onboarding
 // city picker. See backend/src/routes/placesRoutes.js. ──
 const API_URL = 'http://localhost:5000/api/places';
 
 const authHeaders = async () => {
-  const token = await AsyncStorage.getItem('ponytail_token');
+  const token = await getToken();
   return token ? { Authorization: `Bearer ${token}` } : {};
 };
 

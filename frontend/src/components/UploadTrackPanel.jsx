@@ -279,7 +279,7 @@ export default function UploadTrackPanel({ isOpen, onClose, onUploaded }) {
             <div style={{ fontSize: "11px", fontWeight: "600", color: colors.muted, fontFamily: "'Kanit', sans-serif", letterSpacing: "0.8px", textTransform: "uppercase", marginBottom: "8px" }}>
               Title
             </div>
-            <input aria-label="Track title"
+            <input autoComplete="off" aria-label="Track title"
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
@@ -301,7 +301,7 @@ export default function UploadTrackPanel({ isOpen, onClose, onUploaded }) {
             <div style={{ fontSize: "11px", fontWeight: "600", color: colors.muted, fontFamily: "'Kanit', sans-serif", letterSpacing: "0.8px", textTransform: "uppercase", marginBottom: "8px" }}>
               Album <span style={{ textTransform: "none", fontWeight: 400 }}>(optional)</span>
             </div>
-            <input aria-label="Album or single name"
+            <input autoComplete="off" aria-label="Album or single name"
               type="text"
               value={album}
               onChange={(e) => setAlbum(e.target.value)}

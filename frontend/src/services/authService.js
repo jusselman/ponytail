@@ -3,19 +3,24 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const API_URL = 'http://localhost:5000/api';
 
-// Store token after login/register
-const storeToken = async (token) => {
-  await AsyncStorage.setItem('ponytail_token', token);
-};
+// ── The login (SECURITY_RISKS.md SR-11, SR-49, SR-51) ──
+// The login token lasts 15 minutes and lives only in this page's memory, so
+// no script can lift it from browser storage and it's gone when the tab
+// closes. It's renewed through the session cookie, which the browser keeps
+// and page scripts can't read. The only thing stored is which account is
+// signed in (not a secret), so other tabs can tell when it changes.
+const ACCOUNT_MARKER = 'ponytail_account';
+let accessToken = null;
+let accessExpiresAt = 0;
+let currentAccountId = null;
+let refreshing = null;
+const sessionLostListeners = new Set();
 
-// Retrieve token for authenticated requests
-export const getToken = async () => {
-  return await AsyncStorage.getItem('ponytail_token');
-};
+// Logins from before this change were kept readable in storage: remove them
+AsyncStorage.removeItem('ponytail_token').catch(() => {});
 
-// The signed-in account's id, read from the login token (its middle part is
-// plain base64 JSON: { id, ... }). Null when signed out or unreadable.
-const accountIdFromToken = (token) => {
+// The middle part of a token is plain base64 JSON: { id, sid, exp, ... }
+const payloadOf = (token) => {
   try {
     const part = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
     const padded = part + '='.repeat((4 - (part.length % 4)) % 4);
@@ -23,44 +28,103 @@ const accountIdFromToken = (token) => {
     let bits = '', json = '';
     for (const c of padded.replace(/=+$/, '')) bits += chars.indexOf(c).toString(2).padStart(6, '0');
     for (let i = 0; i + 8 <= bits.length; i += 8) json += String.fromCharCode(parseInt(bits.slice(i, i + 8), 2));
-    return JSON.parse(decodeURIComponent(escape(json))).id || null;
+    return JSON.parse(decodeURIComponent(escape(json)));
   } catch {
     return null;
   }
 };
 
-// The account a stored login token belongs to (null if none or unreadable)
-export const accountIdOf = (token) => (token ? accountIdFromToken(token) : null);
+const storeToken = async (token, accountId) => {
+  const p = payloadOf(token);
+  accessToken = token;
+  accessExpiresAt = (p?.exp || 0) * 1000;
+  const id = accountId || p?.id || null;
+  if (id && id !== currentAccountId) {
+    currentAccountId = id;
+    await AsyncStorage.setItem(ACCOUNT_MARKER, id);
+  }
+};
+
+// Forget the login in this tab only. The stored account marker stays, for the
+// case where another tab now owns it (SR-51).
+export const dropLogin = () => {
+  accessToken = null;
+  accessExpiresAt = 0;
+  currentAccountId = null;
+};
+
+// Told when the server refuses to renew the login, with its reason code
+// (SESSION_ENDED, ACCOUNT_SWITCHED, SUSPENDED). UIContext ends the session.
+export const onSessionLost = (fn) => {
+  sessionLostListeners.add(fn);
+  return () => sessionLostListeners.delete(fn);
+};
+
+// Get a fresh 15-minute login with the session cookie. One renewal at a time,
+// however many requests ask for it.
+export const refreshSession = () => {
+  if (!refreshing) {
+    refreshing = (async () => {
+      try {
+        const response = await axios.post(`${API_URL}/auth/session/refresh`,
+          { account: currentAccountId },
+          { withCredentials: true, timeout: 10000 });
+        await storeToken(response.data.token, response.data.userId);
+        return true;
+      } catch (err) {
+        // Offline or the server is down: keep what we have and try next time
+        if (!err.response) return false;
+        const code = err.response.data?.code || 'SESSION_ENDED';
+        if (currentAccountId) {
+          dropLogin();
+          sessionLostListeners.forEach((fn) => fn(code));
+        }
+        return false;
+      } finally {
+        refreshing = null;
+      }
+    })();
+  }
+  return refreshing;
+};
+
+// The login for a request: renewed first when it has under a minute left
+export const getToken = async () => {
+  if (!accessToken) return null;
+  if (Date.now() > accessExpiresAt - 60 * 1000) await refreshSession();
+  return accessToken;
+};
+
+// The signed-in account's id in this tab, or null
+export const currentAccount = () => currentAccountId;
 
 // Name for something stored on this device for the signed-in account only,
 // e.g. 'ponytail_loved' -> 'ponytail_loved:<account id>'. Null when signed out.
 // Keeps one person's saved data from showing up for the next person on a
 // shared device (SECURITY_RISKS.md SR-45).
-export const accountKey = async (base) => {
-  const id = accountIdFromToken(await getToken());
-  return id ? `${base}:${id}` : null;
-};
+export const accountKey = async (base) => (currentAccountId ? `${base}:${currentAccountId}` : null);
 
-// Logout: cancel the login on the server, then forget the token and this
-// account's saved card on this device.
-// "Loved" stays, stored under the account, for when they sign back in. The
-// two unscoped names are from before data was kept per account.
+// Name of the stored marker other tabs watch (UIContext)
+export const ACCOUNT_MARKER_KEY = ACCOUNT_MARKER;
+
+// Logout: end this device's session on the server (so neither the login nor
+// the session cookie works again, even if copied), then forget the login and
+// this account's saved card here. Other devices stay signed in (SR-11).
+// revoke: false when the server already refused the session (SR-48).
 export const logout = async ({ revoke = true } = {}) => {
-  // Tell the server to cancel this login, so a copy of the token left in the
-  // browser stops working (SECURITY_RISKS.md SR-11). Best effort, at most 4
-  // seconds: being offline must never stop someone from signing out here.
-  // Skipped when the server already refused the session (SR-48).
-  const token = await getToken();
-  if (revoke && token) {
+  if (revoke && accessToken) {
     try {
       await axios.post(`${API_URL}/auth/logout`, null, {
-        headers: { Authorization: `Bearer ${token}` },
+        headers: { Authorization: `Bearer ${accessToken}` },
+        withCredentials: true,   // so the server can clear the session cookie
         timeout: 4000,
       });
     } catch { /* already signed out on the server, or offline */ }
   }
   const cardKey = await accountKey('ponytail_saved_card');
+  dropLogin();
   await AsyncStorage.multiRemove([
+    ACCOUNT_MARKER,
     'ponytail_token',
     'ponytail_saved_card',
     'ponytail_loved',
@@ -93,8 +157,8 @@ export const register = async (email, username, password, is_artist = false, dis
     mood: musicianProfile?.mood || null,
     sound_description: musicianProfile?.soundDescription || null,
     birth_date: birthDate,   // YYYY-MM-DD from the signup's BirthdayStep
-  });
-  await storeToken(response.data.token);
+  }, { withCredentials: true });   // so the browser keeps the session cookie
+  await storeToken(response.data.token, response.data.user?.id);
   return response.data;
 };
 
@@ -117,8 +181,8 @@ export const login = async (email, password) => {
   const response = await axios.post(`${API_URL}/auth/login`, {
     email,
     password,
-  });
-  await storeToken(response.data.token);
+  }, { withCredentials: true });   // so the browser keeps the session cookie
+  await storeToken(response.data.token, response.data.user?.id);
   return response.data;
 };
 
@@ -283,16 +347,14 @@ export const changePassword = async (currentPassword, newPassword) => {
   }, {
     headers: { Authorization: `Bearer ${token}` },
   });
-  // Changing the password signs out every other device and sends this one a
-  // fresh login, which replaces the old one here (SR-11)
-  if (response.data?.token) await AsyncStorage.setItem('ponytail_token', response.data.token);
+  // The server signs out every other device; this one stays signed in (SR-11)
   return response.data;
 };
 
 // ── Record a track play in the user's permanent history ──
 const recordPlayHistory = async (track) => {
   try {
-    const token = await AsyncStorage.getItem('ponytail_token');
+    const token = await getToken();
     if (!token) return;
 
     await fetch('http://localhost:5000/api/auth/history/play', {
@@ -316,7 +378,7 @@ const recordPlayHistory = async (track) => {
 // ── Record a track tapped specifically from search results ──
 const recordSearchSelection = async (track) => {
   try {
-    const token = await AsyncStorage.getItem('ponytail_token');
+    const token = await getToken();
     if (!token) return;
 
     await fetch('http://localhost:5000/api/auth/history/search-selection', {

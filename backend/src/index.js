@@ -42,9 +42,12 @@ app.use(helmet({
   crossOriginResourcePolicy: { policy: "cross-origin" },
 }));
 app.use(cors({
-  // Sign-in uses a token in the Authorization header, not cookies, so the
-  // browser is never told to send cookies to the API (SECURITY_RISKS.md SR-12)
-  origin: ['http://localhost:8081', 'http://localhost:19006'],
+  // Only the app's own pages may call the API. Credentials are allowed so the
+  // session cookie (httpOnly, SameSite=Strict, sign-in routes only) reaches
+  // the sign-in routes; everything else still uses the Authorization header
+  // (SECURITY_RISKS.md SR-11, SR-12).
+  origin: require('./config/origins').APP_ORIGINS,
+  credentials: true,
 }));
 app.use(express.json());
 // Strip invisible direction and control characters from everything sent (SR-61)

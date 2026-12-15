@@ -343,7 +343,7 @@ const StationField = ({ label, search, value, onChange, multi = false, minChars 
   return (
     <div style={{ opacity: disabled ? 0.42 : 1 }}>
       <div style={{ position: "relative" }}>
-      <input aria-label={label}
+      <input autoComplete="off" aria-label={label}
         ref={inputRef}
         className="radio-panel-field"
         style={{ ...panelFieldStyle(focused && !disabled), paddingRight: !multi && single ? "92px" : "12px" }}
@@ -1399,7 +1399,7 @@ export default function RadioScreen({ setScreen }) {
                     to say, never moves anything below it. */}
                 <div style={{ height: "40px", marginTop: "2px", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
                 {isNewStation ? (
-                  <input aria-label="Station description"
+                  <input autoComplete="off" aria-label="Station description"
                     className="radio-desc-input"
                     value={panelDescription}
                     onChange={(e) => setPanelDescription(e.target.value)}

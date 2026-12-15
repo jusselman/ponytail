@@ -160,7 +160,7 @@ const ColorPicker = ({ color, onChange }) => {
 
       {/* Hex + presets */}
       <div style={{ display: "flex", alignItems: "center", gap: "8px", marginTop: "12px" }}>
-        <input
+        <input autoComplete="off"
           aria-label="Sign color, hex code"
           value={hexText}
           onChange={(e) => {
@@ -305,7 +305,7 @@ export default function StationNameEditor({ stationName, nameLocked = false, loc
 
           {/* Name */}
           <div style={{ position: "relative", flexShrink: 0 }}>
-            <input aria-label="Station name"
+            <input autoComplete="off" aria-label="Station name"
               style={{ ...inputStyle(nameFocused && !nameLocked), paddingRight: nameLocked ? "38px" : "14px", color: nameLocked ? colors.textSecondary : colors.text }}
               placeholder="Station name"
               value={name}
@@ -330,7 +330,7 @@ export default function StationNameEditor({ stationName, nameLocked = false, loc
             <div style={{ position: "absolute", left: "14px", top: "50%", transform: "translateY(-50%)", pointerEvents: "none", display: "flex" }}>
               <SearchIcon color={searchFocused ? colors.teal : "#666"} />
             </div>
-            <input aria-label="Search fonts"
+            <input autoComplete="off" aria-label="Search fonts"
               style={{ ...inputStyle(searchFocused), padding: "12px 38px 12px 40px" }}
               placeholder="Search fonts..."
               value={query}

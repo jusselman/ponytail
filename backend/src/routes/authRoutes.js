@@ -2,11 +2,12 @@ const express = require('express');
 const router = express.Router();
 const passport = require('../config/passport');
 const { generateToken } = require('../utils/tokens');
+const sessions = require('../utils/sessions');
 const { passwordError, clampLimit } = require('../utils/validate');
 const bcrypt = require('bcrypt');
 const pool = require('../config/db');
 const { register, login, getMe } = require('../controllers/authController');
-const { requireAuth } = require('../middleware/authMiddleware');
+const { requireAuth, SUSPENDED_MESSAGE } = require('../middleware/authMiddleware');
 const limits = require('../middleware/rateLimits');
 const multer = require('multer');
 const path = require('path');
@@ -1381,6 +1382,8 @@ router.delete('/account', requireAuth, limits.changePassword, async (req, res) =
     // scripts/sweepOrphanUploads.js catches anything left behind.
     fileUrls.forEach(deleteUploadedFile);
 
+    // Its sessions went with the account (ON DELETE CASCADE); drop the cookie too
+    sessions.clearRefreshCookie(res);
     res.json({ success: true });
   } catch (err) {
     await client.query('ROLLBACK');
@@ -1391,16 +1394,50 @@ router.delete('/account', requireAuth, limits.changePassword, async (req, res) =
   }
 });
 
-// Sign out. Deleting the token in the app isn't enough on its own: a copy
-// (browser storage, a shared computer) would keep working for days. Raising
-// token_version cancels every token this account has, so signing out also signs
-// out other devices; separate per-device sessions are the next step (SR-11).
-router.post('/logout', requireAuth, async (req, res) => {
+// Renew the 15-minute login token with the session cookie (SR-11). The app
+// sends the account it thinks it's signed in as, so a tab can tell when another
+// tab has signed in to a different account in the same browser (SR-51).
+router.post('/session/refresh', sessions.requireAppOrigin, limits.sessionRefresh, async (req, res) => {
   try {
-    await pool.query('UPDATE users SET token_version = token_version + 1 WHERE id = $1', [req.user.id]);
+    const expected = typeof req.body?.account === 'string' ? req.body.account : null;
+    const r = await sessions.rotateSession(pool, sessions.readRefreshCookie(req), expected);
+    if (r.error) {
+      if (r.error !== 'ACCOUNT_SWITCHED') sessions.clearRefreshCookie(res);
+      if (r.reused) console.warn('Session ended: an old refresh token was used again (possible theft).');
+      const code = r.error === 'NO_SESSION' ? 'SESSION_ENDED' : r.error;
+      return res.status(401).json({ error: 'Your session has ended. Please sign in again.', code });
+    }
+    if (r.suspended) return res.status(403).json({ error: SUSPENDED_MESSAGE, code: 'SUSPENDED' });
+    if (r.token) sessions.setRefreshCookie(res, r.token);
+    res.json({ token: generateToken({ id: r.userId, sessionId: r.sessionId }), userId: r.userId });
+  } catch (err) {
+    console.error('Session refresh error:', err);
+    res.status(500).json({ error: 'Something went wrong. Please try again.' });
+  }
+});
+
+// Sign out of this device: its session ends on the server, so neither its
+// login token nor its cookie works again, even if copied. Other devices stay
+// signed in (SR-11).
+router.post('/logout', sessions.requireAppOrigin, requireAuth, async (req, res) => {
+  try {
+    await sessions.endSession(pool, req.user.sid, 'signed out');
+    sessions.clearRefreshCookie(res);
     res.json({ success: true });
   } catch (err) {
     console.error('Logout error:', err);
+    res.status(500).json({ error: 'Something went wrong. Please try again.' });
+  }
+});
+
+// Sign out of every device, this one included
+router.post('/logout-everywhere', sessions.requireAppOrigin, requireAuth, async (req, res) => {
+  try {
+    await sessions.endOtherSessions(pool, req.user.id, null, 'signed out everywhere');
+    sessions.clearRefreshCookie(res);
+    res.json({ success: true });
+  } catch (err) {
+    console.error('Logout everywhere error:', err);
     res.status(500).json({ error: 'Something went wrong. Please try again.' });
   }
 });
@@ -1437,15 +1474,12 @@ router.put('/change-password', requireAuth, limits.changePassword, async (req, r
     // Same cost factor as signup (authController.js's register) so an existing
     // password changed here hashes to the same strength as a brand new one.
     const newHash = await bcrypt.hash(newPassword, 12);
-    // Raising token_version signs out every other device, so whoever had the old
-    // password (or a copied token) is out at once (SR-11). This device gets a
-    // fresh token and stays signed in.
-    const { rows: [updated] } = await pool.query(
-      'UPDATE users SET password_hash = $1, token_version = token_version + 1 WHERE id = $2 RETURNING id, token_version',
-      [newHash, req.user.id]
-    );
+    await pool.query('UPDATE users SET password_hash = $1 WHERE id = $2', [newHash, req.user.id]);
+    // Every other device is signed out, so whoever had the old password (or a
+    // copied login) is out at once (SR-11). This device stays signed in.
+    await sessions.endOtherSessions(pool, req.user.id, req.user.sid, 'password changed');
 
-    res.json({ success: true, token: generateToken(updated) });
+    res.json({ success: true });
   } catch (err) {
     console.error('Change password error:', err);
     res.status(500).json({ error: 'Failed to change your password. Please try again.' });

@@ -79,7 +79,7 @@ const TagField = ({ field, value, onChange, invalid, accent }) => {
   return (
     <div>
       <div style={fieldLabel}>{field.label}{field.required && " *"}</div>
-      <input aria-label={field.label || field.placeholder}
+      <input autoComplete="off" aria-label={field.label || field.placeholder}
         type={field.type === "date" ? "date" : "text"}
         inputMode={field.type === "money" ? "numeric" : field.type === "url" ? "url" : undefined}
         value={value || ""}
@@ -155,7 +155,7 @@ const MusicPicker = ({ open, onPick, onClose }) => {
           </button>
         </div>
         <div style={{ padding: "0 20px 10px" }}>
-          <input aria-label="Search songs, albums, artists"
+          <input autoComplete="off" aria-label="Search songs, albums, artists"
             ref={inputRef}
             value={query}
             onChange={e => setQuery(e.target.value)}

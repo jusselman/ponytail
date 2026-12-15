@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { getMe, accountKey } from '../services/authService';
+import { getMe, accountKey, getToken } from '../services/authService';
 import { searchPlaces, getPlaceOptions, searchCities, setHomeCity } from '../services/placesService';
 import { useUI } from '../context/UIContext';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -275,7 +275,7 @@ const StandardSearch = ({ loved, onArtistTap, onAlbumTap, onUserTap }) => {
   useEffect(() => {
   const fetchRecent = async () => {
       try {
-        const token = await AsyncStorage.getItem('ponytail_token');
+        const token = await getToken();
         const res = await fetch('http://localhost:5000/api/auth/history/recent?limit=10', {
           headers: { 'Authorization': `Bearer ${token}` },
         });
@@ -306,7 +306,7 @@ const StandardSearch = ({ loved, onArtistTap, onAlbumTap, onUserTap }) => {
         if (uniqueGenres.length > 0) params.set('genres', uniqueGenres.join(','));
         params.set('limit', '12');
 
-        const token = await AsyncStorage.getItem('ponytail_token');
+        const token = await getToken();
         const res = await fetch(`http://localhost:5000/api/auth/albums/discover?${params.toString()}`, {
           headers: { 'Authorization': `Bearer ${token}` },
         });
@@ -329,7 +329,7 @@ const StandardSearch = ({ loved, onArtistTap, onAlbumTap, onUserTap }) => {
         <div style={{ position: "absolute", left: "14px", top: "50%", transform: "translateY(-50%)", pointerEvents: "none" }}>
           <SearchIcon color={focused ? colors.teal : "#666"} />
         </div>
-        <input aria-label="Search"
+        <input autoComplete="off" aria-label="Search"
           ref={inputRef}
           style={{
             width: "100%", padding: "12px 40px 12px 40px",
@@ -1099,7 +1099,7 @@ const GenreFilterPanel = ({
             {/* ── Genre search — dropdown floats over the grid ── */}
             <div style={{ position: "relative", zIndex: 5 }}>
               <PanelInput icon={<SearchIcon color={searchFocused ? colors.teal : "#666"} />}>
-                <input aria-label="Search for genres"
+                <input autoComplete="off" aria-label="Search for genres"
                   ref={inputRef}
                   style={panelInputStyle(searchFocused)}
                   placeholder="Search for genres"
@@ -1203,7 +1203,7 @@ const GenreFilterPanel = ({
             {/* ── Place search — cities, regions, countries, metros, musicians ── */}
             <div style={{ position: "relative", zIndex: 5 }}>
               <PanelInput icon={<PinIcon color={placeFocused ? colors.gold : "#666"} />}>
-                <input aria-label="Search places or musicians"
+                <input autoComplete="off" aria-label="Search places or musicians"
                   ref={placeInputRef}
                   style={panelInputStyle(placeFocused, colors.gold, "rgba(245,207,0,0.1)")}
                   placeholder="City, region, country or musician"
@@ -1400,7 +1400,7 @@ const GenreFilterPanel = ({
               ) : (
                 // ── No home city yet (most listeners) — pick one right here ──
                 <div style={{ position: "relative", marginTop: "12px" }}>
-                  <input aria-label="Your home city"
+                  <input autoComplete="off" aria-label="Your home city"
                     style={{ ...panelInputStyle(homeFocused, colors.gold, "rgba(245,207,0,0.1)"), padding: "10px 14px", backgroundColor: "#333" }}
                     placeholder={savingHome ? "Saving..." : "Your city"}
                     value={homeQuery}
@@ -1545,7 +1545,7 @@ const DiscoveryGenreBar = ({ selectedGenres, onToggleGenre }) => {
       <div style={{ position: "absolute", left: "14px", top: "50%", transform: "translateY(-50%)", pointerEvents: "none" }}>
         <SearchIcon color={focused ? colors.teal : "#666"} />
       </div>
-      <input aria-label="Search genres"
+      <input autoComplete="off" aria-label="Search genres"
         ref={inputRef}
         style={{
           width: "100%", padding: "12px 40px 12px 40px",
@@ -1651,7 +1651,7 @@ const DiscoverySearch = ({
   const fetchTracks = async () => {
     setLoading(true);
     try {
-      const token = await AsyncStorage.getItem('ponytail_token');
+      const token = await getToken();
       const params = new URLSearchParams();
       if (selectedGenres.length > 0) {
         params.set('genres', selectedGenres.join(','));

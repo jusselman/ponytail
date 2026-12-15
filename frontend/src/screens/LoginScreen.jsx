@@ -179,9 +179,15 @@ const INPUT_LABELS = {
   soundDescription: "A few words about your sound",
 };
 
+const AUTOCOMPLETE = { email: "username", password: "current-password", username: "nickname" };
+
 const PonytailInput = ({ name, focused, onFocus, onBlur, ...props }) => (
   <input
     aria-label={props["aria-label"] ?? INPUT_LABELS[name] ?? props.placeholder}
+    // Tells the browser's password manager which box is which, so it fills the
+    // sign-in boxes and leaves every other box alone (it used to drop the
+    // saved email into the search box). A call can still pass its own.
+    autoComplete={AUTOCOMPLETE[name] ?? "off"}
     style={{
       width: "100%",
       padding: "14px 16px",
@@ -368,7 +374,7 @@ const SignupScreen = ({ setLocalScreen, showNotice }) => {
           <PonytailInput
             name="password" focused={focused}
             onFocus={setFocused} onBlur={setFocused}
-            placeholder="Min. 8 characters" type="password"
+            placeholder="Min. 8 characters" type="password" autoComplete="new-password"
             value={form.password}
             onChange={e => setForm({...form, password: e.target.value})}
           />

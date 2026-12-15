@@ -5,7 +5,7 @@ const SUSPENDED_MESSAGE = 'This account has been suspended. If you think this is
 
 // Signed-in routes. Besides checking the token's signature, look the account
 // up on every request: a deleted account's token used to keep working until it
-// expired (SECURITY_RISKS.md SR-47), a cancelled token must stop at once
+// expired (SECURITY_RISKS.md SR-47), an ended session must stop at once
 // (SR-11), and a suspended account (set by
 // scripts/reviewReports.js) must stop working at once, not in 7 days.
 const requireAuth = async (req, res, next) => {
@@ -21,16 +21,29 @@ const requireAuth = async (req, res, next) => {
   try {
     decoded = verifyToken(token);
   } catch (err) {
+    // An expired access token is routine every 15 minutes: the app renews it
+    // and carries on. Anything else is a bad token.
+    if (err.name === 'TokenExpiredError') {
+      return res.status(401).json({ error: 'Your sign-in needs renewing.', code: 'TOKEN_EXPIRED' });
+    }
+    return res.status(401).json({ error: 'Your session has ended. Please sign in again.', code: 'SESSION_ENDED' });
+  }
+  // Tokens from before sessions existed (no session id) are no longer accepted
+  if (!decoded.sid) {
     return res.status(401).json({ error: 'Your session has ended. Please sign in again.', code: 'SESSION_ENDED' });
   }
 
   try {
-    const { rows: [account] } = await db.query('SELECT suspended_at, token_version FROM users WHERE id = $1', [decoded.id]);
+    const { rows: [account] } = await db.query(
+      `SELECT u.suspended_at, s.id AS session_id, s.revoked_at
+       FROM users u LEFT JOIN sessions s ON s.id = $2 AND s.user_id = u.id
+       WHERE u.id = $1`,
+      [decoded.id, decoded.sid]
+    );
     if (!account) return res.status(401).json({ error: 'This account no longer exists.', code: 'NO_ACCOUNT' });
-    // Signed out, password changed, or "sign out everywhere": this copy of the
-    // token was cancelled (SR-11). Tokens from before migration 025 have no
-    // version and count as 0.
-    if ((decoded.tv ?? 0) !== account.token_version) {
+    // Signed out on this device, password changed elsewhere, or the session
+    // expired: this token stops working at once, not in 15 minutes (SR-11)
+    if (!account.session_id || account.revoked_at) {
       return res.status(401).json({ error: 'Your session has ended. Please sign in again.', code: 'SESSION_ENDED' });
     }
     if (account.suspended_at) return res.status(403).json({ error: SUSPENDED_MESSAGE, code: 'SUSPENDED' });
@@ -39,8 +52,8 @@ const requireAuth = async (req, res, next) => {
     return res.status(500).json({ error: 'Something went wrong. Please try again.' });
   }
 
-  // Only the id is trusted from the token; anything else is looked up (SR-43)
-  req.user = { id: decoded.id };
+  // Only the ids are trusted from the token; anything else is looked up (SR-43)
+  req.user = { id: decoded.id, sid: decoded.sid };
   next();
 };
 

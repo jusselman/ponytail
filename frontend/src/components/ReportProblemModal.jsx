@@ -104,7 +104,7 @@ export default function ReportProblemModal({ isOpen, onCancel, onSubmitted }) {
         }}>
           Title
         </div>
-        <input aria-label="Problem title"
+        <input autoComplete="off" aria-label="Problem title"
           value={title}
           onChange={e => setTitle(e.target.value)}
           onFocus={() => setTitleFocused(true)}

@@ -2,7 +2,7 @@ import { createContext, useContext, useState, useCallback, useEffect, useRef } f
 import axios from "axios";
 import { getMyPlaylists } from "../services/playlistService";
 import { getUnreadCount } from "../services/messageService";
-import { getMyUploads, logout, accountIdOf } from "../services/authService";
+import { getMyUploads, logout, dropLogin, onSessionLost, refreshSession, getToken, ACCOUNT_MARKER_KEY } from "../services/authService";
 import { usePlayer } from "./PlayerContext";
 import { clearRadioSession } from "./radioSession";
 
@@ -166,6 +166,7 @@ export function UIProvider({ children, setScreen, screen }) {
   const endSession = useCallback(async ({ forgetLogin = true, notice = null, revoke = true } = {}) => {
     resetPlayer();
     if (forgetLogin) await logout({ revoke });
+    else dropLogin();   // the stored login belongs to another tab now (SR-51)
     clearRadioSession();
     resetSession();
     setSignedOutNotice(notice);
@@ -182,10 +183,12 @@ export function UIProvider({ children, setScreen, screen }) {
   useEffect(() => {
     if (typeof window === "undefined" || !window.addEventListener) return;
     const onStorage = (e) => {
-      const tokenChanged = e.key === "ponytail_token" || e.key === null; // null: storage cleared
-      if (!tokenChanged) return;
-      // Same account signing in again elsewhere just refreshes the login: fine
-      if (accountIdOf(e.oldValue) === accountIdOf(e.newValue)) return;
+      // The stored marker says which account this browser is signed in to; the
+      // login itself is in each tab's memory (SR-11)
+      const accountChanged = e.key === ACCOUNT_MARKER_KEY || e.key === null; // null: storage cleared
+      if (!accountChanged) return;
+      // Same account signing in again elsewhere: fine
+      if ((e.oldValue || null) === (e.newValue || null)) return;
       if (!SIGNED_IN_SCREENS.includes(screenRef.current)) return;
       endSession({
         forgetLogin: false,
@@ -217,10 +220,14 @@ export function UIProvider({ children, setScreen, screen }) {
       SESSION_ENDED: { title: "You've been signed out", message: "Your session ended, or you signed out on another device. Sign in again to keep listening." },
       NO_ACCOUNT: { title: "You've been signed out", message: "This account no longer exists." },
       SUSPENDED: { title: "Account suspended", message: "This account has been suspended. If you think this is a mistake, email support@ponytail.app." },
+      ACCOUNT_SWITCHED: { title: "You were signed out here", message: "Ponytail was signed in to a different account in another tab, and a browser can only use one account at a time. To use two accounts side by side, open the second one in a private window or another browser." },
     };
     const handle = (url, status, code, hadLogin) => {
       if (!hadLogin || !String(url || "").startsWith(API_PREFIX)) return;
       if (String(url).includes("/auth/logout")) return;   // signing out anyway
+      // A 15-minute login ran out mid-request: renew it. If the session itself
+      // has ended, refreshSession reports that through onSessionLost below.
+      if (status === 401 && code === "TOKEN_EXPIRED") { refreshSession(); return; }
       if (!(status === 401 || status === 403) || !ENDED[code]) return;
       if (endingRef.current || !SIGNED_IN_SCREENS.includes(screenRef.current)) return;
       endingRef.current = true;
@@ -235,9 +242,22 @@ export function UIProvider({ children, setScreen, screen }) {
 
     const interceptor = axios.interceptors.response.use(
       (response) => response,
-      (error) => {
+      async (error) => {
         const r = error?.response;
-        if (r) handle(error.config?.url, r.status, r.data?.code, hasAuth(error.config?.headers));
+        const cfg = error?.config;
+        // The login ran out (a laptop waking from sleep, say): renew it and
+        // send the same request again, once, so nothing visibly fails
+        if (r?.status === 401 && r.data?.code === "TOKEN_EXPIRED" && cfg && !cfg._ponytailRetried && hasAuth(cfg.headers)) {
+          cfg._ponytailRetried = true;
+          if (await refreshSession()) {
+            const fresh = `Bearer ${await getToken()}`;
+            if (typeof cfg.headers?.set === "function") cfg.headers.set("Authorization", fresh);
+            else cfg.headers = { ...cfg.headers, Authorization: fresh };
+            return axios(cfg);
+          }
+          return Promise.reject(error);
+        }
+        if (r) handle(cfg?.url, r.status, r.data?.code, hasAuth(cfg?.headers));
         return Promise.reject(error);
       }
     );
@@ -257,9 +277,20 @@ export function UIProvider({ children, setScreen, screen }) {
       restoreFetch = () => { window.fetch = originalFetch; };
     }
 
+    // The session couldn't be renewed: ended, suspended, or another account
+    // signed in in another tab. Another tab's login must be left alone.
+    const unsubscribe = onSessionLost((code) => {
+      if (endingRef.current || !SIGNED_IN_SCREENS.includes(screenRef.current)) return;
+      endingRef.current = true;
+      const notice = ENDED[code] || ENDED.SESSION_ENDED;
+      endSession({ notice, revoke: false, forgetLogin: code !== "ACCOUNT_SWITCHED" })
+        .finally(() => { endingRef.current = false; });
+    });
+
     return () => {
       axios.interceptors.response.eject(interceptor);
       if (restoreFetch) restoreFetch();
+      unsubscribe();
     };
   }, [endSession]);
 

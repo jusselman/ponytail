@@ -1,5 +1,6 @@
 const bcrypt = require('bcrypt');
 const { generateToken } = require('../utils/tokens');
+const { startSession } = require('../utils/sessions');
 const { emailError, passwordError } = require('../utils/validate');
 const db = require('../config/db');
 const { cityLabel } = require('../services/geo');
@@ -92,7 +93,7 @@ const register = async (req, res) => {
                           birth_date)
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)
        RETURNING id, email, username, display_name, is_artist,
-                 location, genre, subgenre, mood, sound_description, created_at, token_version`,
+                 location, genre, subgenre, mood, sound_description, created_at`,
       [
         email, username, display_name || username, password_hash, Boolean(is_artist),
         locationLabel, genre || null, subgenre || null, mood || null, trimmedSoundDescription,
@@ -101,8 +102,10 @@ const register = async (req, res) => {
       ]
     );
 
-    const { token_version, ...user } = result.rows[0];
-    const token = generateToken({ id: user.id, token_version });
+    const user = result.rows[0];
+    // A session for this device: a refresh cookie, plus a 15-minute login token
+    const sessionId = await startSession(db, req, res, user.id);
+    const token = generateToken({ id: user.id, sessionId });
 
     res.status(201).json({ token, user });
   } catch (err) {
@@ -125,7 +128,15 @@ const login = async (req, res) => {
   // then is a suspension mentioned, so it never reveals whether an email has an
   // account (reviewReports.js sets suspended_at).
   if (req.user.suspended_at) return res.status(403).json({ error: SUSPENDED_MESSAGE, code: 'SUSPENDED' });
-  const token = generateToken(req.user);
+  let token;
+  try {
+    // A session for this device: a refresh cookie, plus a 15-minute login token
+    const sessionId = await startSession(db, req, res, req.user.id);
+    token = generateToken({ id: req.user.id, sessionId });
+  } catch (err) {
+    console.error('Login session error:', err);
+    return res.status(500).json({ error: 'Something went wrong. Please try again.' });
+  }
   res.json({
     token,
     user: {

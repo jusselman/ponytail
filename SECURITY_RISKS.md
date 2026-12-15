@@ -4,7 +4,7 @@ A running list of every known security and privacy risk in Ponytail: what it is,
 
 **Current priority:** while Ponytail is an investor demo, fix the risks a person could see or run into while using the app first ("Visible in demo: Yes"). Risks that only matter once real users, real money or a public server are involved stay open here until we come back for them.
 
-**Last updated:** 2026-12-11 (cancellable tokens, server-side signup rules, password to delete, search and catalog limits)
+**Last updated:** 2026-12-14 (per-device sessions: 15-minute logins in memory, httpOnly session cookie; copyright takedowns)
 
 ## How to read this
 
@@ -28,7 +28,7 @@ A running list of every known security and privacy risk in Ponytail: what it is,
 | SR-08 | Reserved names only caught at the end of signup, in a browser alert | Yes | Low | Fixed |
 | SR-09 | No rate limiting on login, signup, claims or uploads | No | High | Fixed (shared store before scaling) |
 | SR-10 | Login messages could reveal which emails have accounts | No | Low | Fixed |
-| SR-11 | Login token stored unencrypted (browser storage); valid for 7 days | No | High | Partly fixed (tokens can now be cancelled; storage and short sessions open) |
+| SR-11 | Login token stored unencrypted (browser storage); valid for 7 days | No | High | Fixed (native app storage to confirm at store launch) |
 | SR-12 | Session cookie not ready for production | No | Medium | Fixed (removed) |
 | SR-13 | Password hashes loaded by `SELECT * FROM users` | No | Low | Fixed |
 | SR-14 | Deleting an account leaves the artist's music and files online | Yes | High | Fixed |
@@ -38,7 +38,7 @@ A running list of every known security and privacy risk in Ponytail: what it is,
 | SR-18 | Server addresses hard-coded as `http://localhost:5000`; no HTTPS | No | Medium | Roadmap |
 | SR-19 | Payments are mocked; the real Stripe integration has its own requirements | No | High | Roadmap |
 | SR-20 | Payouts to artists need identity checks | No | High | Roadmap |
-| SR-21 | No takedown process for stolen music | No | Medium | Roadmap |
+| SR-21 | No takedown process for stolen music | No | Medium | Fixed (process built; needs the copyright agent registered) |
 | SR-22 | Database and secrets not set up for production | No | High | Roadmap |
 | SR-23 | Legal and app store requirements for user data | No | Medium | Roadmap |
 | SR-24 | No dependency scanning, monitoring or incident plan | No | Medium | Roadmap |
@@ -62,11 +62,11 @@ A running list of every known security and privacy risk in Ponytail: what it is,
 | SR-46 | Logging out doesn't clear all of the previous account's in-app data | Yes | Low | Fixed |
 | SR-47 | A deleted account's login token keeps working | No | Medium | Fixed |
 | SR-48 | An expired or rejected session isn't noticed by the app | No | Low | Fixed |
-| SR-49 | The login token is read from storage in a dozen places | No | Low | Open |
+| SR-49 | The login token is read from storage in a dozen places | No | Low | Fixed |
 | SR-50 | Token signing: algorithm not pinned, secret not managed | No | Low | Partly fixed (algorithm pinned; secret management with SR-22) |
 | SR-51 | Two accounts in one browser: signing in on one tab silently switches the other tab's account | Yes | Medium | Fixed |
 | SR-52 | A fresh setup is missing login settings, so nobody can sign in, with no clear error | Yes | Medium | Fixed |
-| SR-53 | No sign-out after inactivity on a shared device | No | Low | Open |
+| SR-53 | No sign-out after inactivity on a shared device | No | Low | Partly fixed (closing the tab signs out; sessions end after 14 days unused; on-screen idle timer open) |
 | SR-54 | Signed-in API responses can be kept in the browser cache | No | Low | Fixed |
 | SR-55 | Unused signup form logs the new user's details to the console | No | Low | Fixed |
 | SR-56 | Backend reachable by anyone on the same Wi-Fi | Yes | Medium | Fixed |
@@ -98,7 +98,7 @@ A running list of every known security and privacy risk in Ponytail: what it is,
 - **Where:** `backend/src/config/passport.js` (local strategy).
 - **Fix:** one message for both in `passport.js`: "Email or password is incorrect." Do it together with SR-31 and SR-34, which share the same code. The signup check for an email already in use stays (see SR-27), and is now rate limited (SR-09).
 
-### SR-11: Login token storage and lifetime
+### SR-11: Login token storage and lifetime (fixed 2026-12-14, see Fixed)
 - **Update 2026-12-11:** step 1 is done (migration `025_token_version.sql`, `utils/tokens.js`, `requireAuth`). Signing out, changing the password and deleting the account now cancel every copy of the account's tokens at once. Trade-off until step 2: signing out on one device signs out all of them. Still open: step 2 (short sessions with refresh tokens) and step 3 (secure storage).
 - **What:** the login token is kept in AsyncStorage, which is unencrypted on the phone and becomes `localStorage` on web, so any script running on the page can read it. It lasts 7 days and can't be cancelled: logging out only deletes the app's copy, and neither logging out, changing the password nor deleting the account stops a copied token from working until it expires. It also stays in browser storage after the tab is closed (the app ignores it and always opens on the login screen, but it can still be copied out and used).
 - **Why it isn't visible in the demo:** nothing on screen changes; it only matters once someone steals or copies a token.
@@ -253,7 +253,7 @@ The original item 4 is SR-11 above. Reviewing it found three problems that show 
 - **Where:** API calls across `frontend/src` (axios and `fetch`, no shared 401 handling).
 - **Fix:** one shared API client that, on a 401 from a signed-in request, ends the session (SR-44/46) and shows a "You've been signed out" notice.
 
-### SR-49: The token is read in a dozen places
+### SR-49: The token is read in a dozen places (fixed 2026-12-14, see Fixed)
 - **What:** the token is read straight from AsyncStorage under its key in 11 places (`PlayerContext.jsx`, `SearchScreen.jsx`, `placesService.js`, `authService.js` and others) rather than through one helper, so changing how it's stored (SR-11) means finding every copy.
 - **Fix:** use `getToken()` everywhere, ideally inside the shared API client from SR-48. (`accountKey()` in `authService.js` already reads the account through `getToken()`.)
 
@@ -275,6 +275,7 @@ The original item 4 is SR-11 above. Reviewing it found three problems that show 
 - **Fix:** list every setting in `.env.example` with a placeholder and a comment (`JWT_SECRET`, `JWT_EXPIRES_IN`, `SESSION_SECRET`, `GOOGLE_*`, `GOOGLE_SIGNIN_ENABLED`, `TRUST_PROXY`), and check at startup that the required ones are set (and `JWT_SECRET` is long enough), stopping with a clear message if not.
 
 ### SR-53: No sign-out after inactivity
+- **Partly fixed 2026-12-14:** the login lives only in the tab's memory, so closing the tab signs that tab out, and the app always opens on the sign-in screen. Sessions end on the server after 14 days unused or 60 days in all. Still open: an optional on-screen idle timer for shared computers (count music playing as activity, so Radio isn't cut off).
 - **What:** a tab left open stays signed in for as long as it's open, so on a shared laptop the next person can use the previous person's account.
 - **Fix:** an optional idle timeout (for example 30 minutes without interaction ends the session with a notice), configurable and off during demos. Goes with SR-11 and SR-48.
 
@@ -381,7 +382,7 @@ Payments are mocked (`frontend/src/services/paymentService.js`). The current des
 ### SR-20: Artist payouts
 Use Stripe Connect so Stripe handles identity checks, bank details and tax forms. Ponytail stores none of them. Release a payout only to a verified artist (SR-05), and check that the identity on the Stripe account matches the artist.
 
-### SR-21: Stolen music and takedowns
+### SR-21: Stolen music and takedowns (fixed 2026-12-14, see Fixed)
 Someone could upload a real artist's songs under a made-up name and pass every name check. Add a "Report this track" button and a takedown process, register a DMCA designated agent with the U.S. Copyright Office (required for safe harbor), and later add audio fingerprinting (ACRCloud or Audible Magic) to match uploads against known recordings.
 
 ### SR-22: Database and secrets in production
@@ -435,6 +436,9 @@ Turn on Dependabot or `npm audit` in CI, keep personal data out of logs, add err
 | SR-54 | API responses could be kept in the browser cache on a shared computer. | Every `/api` response is sent with `Cache-Control: no-store`. | `backend/src/index.js` |
 | SR-55 | An unused signup form logged the new user, including the email, to the browser console. | The log line is gone. | `screens/LoginScreen.jsx` |
 | SR-29, SR-60 | Signed-out search and catalog routes were limited only by the 600-a-minute flood guard, search text had no length cap, and `?limit=` went straight to the database (`limit=1000000` returned everything, `limit=abc` crashed). | Search is limited to 120 a minute per address and catalog routes to 240; search text is capped at 100 characters; every catalog `limit` is a whole number from 1 to 50; no database query may run longer than 15 seconds. | `middleware/rateLimits.js`, `routes/authRoutes.js`, `utils/validate.js`, `config/db.js` |
+| SR-11, SR-49 | The login token sat in browser storage, readable by any script on the page, lasted 7 days, and could only be cancelled for every device at once; 11 places read it straight from storage. | Per-device sessions (migration `027_sessions.sql`). Signing in gives a 15-minute login token held only in the tab's memory, plus a session cookie that page scripts can't read (`httpOnly`, `SameSite=Strict`, sent only to `/api/auth`, `Secure` in production). The app renews the token through `POST /api/auth/session/refresh`, which also refuses other websites (origin check) and is rate limited. The cookie's value changes on every renewal and only its hash is stored; an old value used again after 30 seconds ends the session (a sign of copying). Signing out ends only that device's session; changing the password ends every other one; sessions end after 14 days unused or 60 in all. Old 7-day tokens are refused (everyone signs in once more) and removed from browser storage. Every request gets the token through `getToken()`, which renews it a minute before it runs out; a request that still meets an expired one renews and retries once. Tested: rotation, the two-tab race, copied-cookie detection, idle and absolute expiry, account switch, sign-out, password change, other-site refusal, and the app side with the network faked. | `backend/src/utils/sessions.js`, `utils/tokens.js`, `config/origins.js`, `middleware/authMiddleware.js`, `controllers/authController.js`, `routes/authRoutes.js`, `index.js`; `frontend/src/services/authService.js`, `context/UIContext.jsx`, `context/PlayerContext.jsx`, `screens/SearchScreen.jsx`, `services/placesService.js` |
+| SR-21 | There was no way to act on a copyright notice, restore after a counter-notice, or close repeat infringers' accounts. | `scripts/copyright.js` records every notice (migration `026_copyright_notices.sql`), takes the track down and holds its files privately, prints the emails to send, works out the 10 to 14 business day restore window, restores track and playlist entries, and suspends at 3 strikes. Uploads require and record a rights confirmation; the Help Center explains notices and counter-notices. Needs the copyright mailbox and registered designated agent before it protects anything. | `backend/scripts/copyright.js`, `routes/authRoutes.js`, `UploadTrackPanel.jsx`, `HelpCenterPanel.jsx`, `constants/legal.js` |
+
 ---
 
 ## Related UX follow-up (not a security risk)

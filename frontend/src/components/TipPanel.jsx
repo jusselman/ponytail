@@ -346,7 +346,7 @@ function TipSheet({ target, onClosed, user }) {
               {preset === 'custom' && (
                 <div style={{ position: "relative", marginTop: "10px" }}>
                   <div style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: colors.textSecondary, fontSize: "16px", fontFamily: kanit }}>$</div>
-                  <input aria-label="Custom tip amount in dollars"
+                  <input autoComplete="off" aria-label="Custom tip amount in dollars"
                     className="tip-input"
                     autoFocus
                     inputMode="decimal"
