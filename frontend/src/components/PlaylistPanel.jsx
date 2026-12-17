@@ -463,7 +463,8 @@ export default function PlaylistPanel({ isOpen, onClose, onCreated, playlist }) 
       }
     } catch (err) {
       console.log('Failed to save playlist:', err);
-      setError(isEditingExisting ? 'Could not save changes. Please try again.' : 'Could not create your playlist. Please try again.');
+      // The server's own message when it has one (storage full, cover too large)
+      setError(err.response?.data?.error || (isEditingExisting ? 'Could not save changes. Please try again.' : 'Could not create your playlist. Please try again.'));
     } finally {
       setSubmitting(false);
     }

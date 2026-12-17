@@ -218,6 +218,11 @@ const uploadPathFromUrl = (uploadDir, publicUrl) => {
   return base ? path.join(uploadDir, base) : null;
 };
 
+// ── Limits on the rest of an upload form (SECURITY_RISKS.md SR-16) ──
+// Besides the file's size: how many text fields, how big each can be, and how
+// many parts in all, so a request can't be padded with thousands of fields.
+const FORM_LIMITS = { fields: 20, fieldSize: 64 * 1024, parts: 30 };
+
 // ── The one folder every upload route writes to ──
 const UPLOAD_DIR = path.join(__dirname, '../../assets/uploads');
 
@@ -239,6 +244,7 @@ const deleteUploadedFile = (publicUrl) => {
 };
 
 module.exports = {
+  FORM_LIMITS,
   UPLOAD_DIR,
   cleanImage,
   deleteUploadedFile,

@@ -4,7 +4,7 @@ A running list of every known security and privacy risk in Ponytail: what it is,
 
 **Current priority:** while Ponytail is an investor demo, fix the risks a person could see or run into while using the app first ("Visible in demo: Yes"). Risks that only matter once real users, real money or a public server are involved stay open here until we come back for them.
 
-**Last updated:** 2026-12-14 (per-device sessions: 15-minute logins in memory, httpOnly session cookie; copyright takedowns)
+**Last updated:** 2026-12-16 (storage limits per account, idle sign-out, data export, breach plan)
 
 ## How to read this
 
@@ -33,7 +33,7 @@ A running list of every known security and privacy risk in Ponytail: what it is,
 | SR-13 | Password hashes loaded by `SELECT * FROM users` | No | Low | Fixed |
 | SR-14 | Deleting an account leaves the artist's music and files online | Yes | High | Fixed |
 | SR-15 | Uploaded photos keep hidden metadata, possibly GPS location | No | Medium | Fixed |
-| SR-16 | Rejected uploads stay on disk; no storage limits | No | Medium | Partly fixed (storage limits open) |
+| SR-16 | Rejected uploads stay on disk; no storage limits | No | Medium | Fixed |
 | SR-17 | Uploaded music can be downloaded by anyone with the link | No | Medium | Roadmap |
 | SR-18 | Server addresses hard-coded as `http://localhost:5000`; no HTTPS | No | Medium | Roadmap |
 | SR-19 | Payments are mocked; the real Stripe integration has its own requirements | No | High | Roadmap |
@@ -66,7 +66,7 @@ A running list of every known security and privacy risk in Ponytail: what it is,
 | SR-50 | Token signing: algorithm not pinned, secret not managed | No | Low | Partly fixed (algorithm pinned; secret management with SR-22) |
 | SR-51 | Two accounts in one browser: signing in on one tab silently switches the other tab's account | Yes | Medium | Fixed |
 | SR-52 | A fresh setup is missing login settings, so nobody can sign in, with no clear error | Yes | Medium | Fixed |
-| SR-53 | No sign-out after inactivity on a shared device | No | Low | Partly fixed (closing the tab signs out; sessions end after 14 days unused; on-screen idle timer open) |
+| SR-53 | No sign-out after inactivity on a shared device | No | Low | Fixed |
 | SR-54 | Signed-in API responses can be kept in the browser cache | No | Low | Fixed |
 | SR-55 | Unused signup form logs the new user's details to the console | No | Low | Fixed |
 | SR-56 | Backend reachable by anyone on the same Wi-Fi | Yes | Medium | Fixed |
@@ -133,7 +133,7 @@ A running list of every known security and privacy risk in Ponytail: what it is,
 - **Where:** all image uploads (avatar, playlist cover, track cover, Bulletin photo); `backend/src/utils/uploads.js`.
 - **Fix:** after `verifyUploads`, re-encode every image with `sharp`. That strips metadata, fixes rotation, caps dimensions, and removes anything hidden inside a file that only pretends to be an image. Run a one-off script over the existing uploads.
 
-### SR-16: Rejected uploads stay on disk; no storage limits
+### SR-16: Rejected uploads stay on disk; no storage limits (fixed 2026-12-16, see Fixed)
 - **Partly fixed 2026-11-21:** `verifyUploads` now removes a request's saved files whenever the route answers with an error, on every upload route. Still open: checking permission before multer runs, per-account storage limits, and multer `fields`/`files` limits.
 - **What:** the track upload saves the file (up to 25MB) before checking that the account is an artist, and the file isn't deleted when the request is refused (not an artist, missing title). Someone could fill the server's disk with repeated attempts. There is also no per-account storage limit, and the multer setups don't cap the number of form fields.
 - **Where:** `POST /api/auth/tracks/upload` and `PUT /api/auth/tracks/:id` in `authRoutes.js`; `playlistRoutes.js` and `bulletinRoutes.js`.
@@ -274,7 +274,7 @@ The original item 4 is SR-11 above. Reviewing it found three problems that show 
 - **Where:** `backend/.env.example`; `generateToken` in `controllers/authController.js`.
 - **Fix:** list every setting in `.env.example` with a placeholder and a comment (`JWT_SECRET`, `JWT_EXPIRES_IN`, `SESSION_SECRET`, `GOOGLE_*`, `GOOGLE_SIGNIN_ENABLED`, `TRUST_PROXY`), and check at startup that the required ones are set (and `JWT_SECRET` is long enough), stopping with a clear message if not.
 
-### SR-53: No sign-out after inactivity
+### SR-53: No sign-out after inactivity (fixed 2026-12-16, see Fixed)
 - **Partly fixed 2026-12-14:** the login lives only in the tab's memory, so closing the tab signs that tab out, and the app always opens on the sign-in screen. Sessions end on the server after 14 days unused or 60 days in all. Still open: an optional on-screen idle timer for shared computers (count music playing as activity, so Radio isn't cut off).
 - **What:** a tab left open stays signed in for as long as it's open, so on a shared laptop the next person can use the previous person's account.
 - **Fix:** an optional idle timeout (for example 30 minutes without interaction ends the session with a notice), configurable and off during demos. Goes with SR-11 and SR-48.
@@ -439,6 +439,8 @@ Turn on Dependabot or `npm audit` in CI, keep personal data out of logs, add err
 | SR-29, SR-60 | Signed-out search and catalog routes were limited only by the 600-a-minute flood guard, search text had no length cap, and `?limit=` went straight to the database (`limit=1000000` returned everything, `limit=abc` crashed). | Search is limited to 120 a minute per address and catalog routes to 240; search text is capped at 100 characters; every catalog `limit` is a whole number from 1 to 50; no database query may run longer than 15 seconds. | `middleware/rateLimits.js`, `routes/authRoutes.js`, `utils/validate.js`, `config/db.js` |
 | SR-11, SR-49 | The login token sat in browser storage, readable by any script on the page, lasted 7 days, and could only be cancelled for every device at once; 11 places read it straight from storage. | Per-device sessions (migration `027_sessions.sql`). Signing in gives a 15-minute login token held only in the tab's memory, plus a session cookie that page scripts can't read (`httpOnly`, `SameSite=Strict`, sent only to `/api/auth`, `Secure` in production). The app renews the token through `POST /api/auth/session/refresh`, which also refuses other websites (origin check) and is rate limited. The cookie's value changes on every renewal and only its hash is stored; an old value used again after 30 seconds ends the session (a sign of copying). Signing out ends only that device's session; changing the password ends every other one; sessions end after 14 days unused or 60 in all. Old 7-day tokens are refused (everyone signs in once more) and removed from browser storage. Every request gets the token through `getToken()`, which renews it a minute before it runs out; a request that still meets an expired one renews and retries once. Tested: rotation, the two-tab race, copied-cookie detection, idle and absolute expiry, account switch, sign-out, password change, other-site refusal, and the app side with the network faked. | `backend/src/utils/sessions.js`, `utils/tokens.js`, `config/origins.js`, `middleware/authMiddleware.js`, `controllers/authController.js`, `routes/authRoutes.js`, `index.js`; `frontend/src/services/authService.js`, `context/UIContext.jsx`, `context/PlayerContext.jsx`, `screens/SearchScreen.jsx`, `services/placesService.js` |
 | SR-21 | There was no way to act on a copyright notice, restore after a counter-notice, or close repeat infringers' accounts. | `scripts/copyright.js` records every notice (migration `026_copyright_notices.sql`), takes the track down and holds its files privately, prints the emails to send, works out the 10 to 14 business day restore window, restores track and playlist entries, and suspends at 3 strikes. Uploads require and record a rights confirmation; the Help Center explains notices and counter-notices. Needs the copyright mailbox and registered designated agent before it protects anything. | `backend/scripts/copyright.js`, `routes/authRoutes.js`, `UploadTrackPanel.jsx`, `HelpCenterPanel.jsx`, `constants/legal.js` |
+| SR-16 | A 25MB track was written to disk before the server checked the account could upload tracks, no account had a storage limit, and upload forms accepted any number of fields. | Before any file is written, the server checks the account is an artist (track uploads) and that the upload fits its allowance: 2048MB for artists, 200MB for other accounts, set in `backend/.env`. Usage is the real size of every file the account owns; an upload that would pass the limit gets 413 "You've used X of your Y". Upload forms accept at most 20 text fields of 64KB, 30 parts, and 1 or 2 files. Files of refused requests were already removed (`verifyUploads`). Tested with files on disk. | `backend/src/utils/storage.js`, `utils/uploads.js`, upload routes in `authRoutes.js`, `playlistRoutes.js`, `bulletinRoutes.js`; `PlaylistPanel.jsx` |
+| SR-53 | A tab left open on a shared computer stayed signed in indefinitely. | After 60 minutes with no tap, click, key, scroll and no music playing, the app signs out (ending the session on the server) and explains why. Music counts as activity, so long listening isn't cut off. Set `IDLE_SIGN_OUT_MINUTES` in `frontend/src/constants/session.js` (null turns it off). Sessions also end on the server after 14 days unused. | `context/UIContext.jsx`, `constants/session.js` |
 
 ---
 

@@ -5,6 +5,7 @@ import { getUnreadCount } from "../services/messageService";
 import { getMyUploads, logout, dropLogin, onSessionLost, refreshSession, getToken, ACCOUNT_MARKER_KEY } from "../services/authService";
 import { usePlayer } from "./PlayerContext";
 import { clearRadioSession } from "./radioSession";
+import { IDLE_SIGN_OUT_MINUTES } from "../constants/session";
 
 const UIContext = createContext(null);
 
@@ -16,7 +17,7 @@ const UIContext = createContext(null);
 const SIGNED_IN_SCREENS = ["home", "search", "mymusic", "radio", "bulletin"];
 
 export function UIProvider({ children, setScreen, screen }) {
-  const { resetPlayer } = usePlayer();
+  const { resetPlayer, isPlaying } = usePlayer();
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [profileImage, setProfileImage] = useState(null);
@@ -291,6 +292,35 @@ export function UIProvider({ children, setScreen, screen }) {
       axios.interceptors.response.eject(interceptor);
       if (restoreFetch) restoreFetch();
       unsubscribe();
+    };
+  }, [endSession]);
+
+  // ── Sign out after a long time with nobody there (SR-53). Any tap, click,
+  // key, scroll or music playing counts as someone being there. ──
+  const lastActivityRef = useRef(Date.now());
+  const isPlayingRef = useRef(isPlaying);
+  isPlayingRef.current = isPlaying;
+  useEffect(() => {
+    if (!IDLE_SIGN_OUT_MINUTES || typeof window === "undefined" || !window.addEventListener) return;
+    const limitMs = IDLE_SIGN_OUT_MINUTES * 60 * 1000;
+    const touch = () => { lastActivityRef.current = Date.now(); };
+    const events = ["pointerdown", "keydown", "wheel", "touchstart", "scroll"];
+    events.forEach((e) => window.addEventListener(e, touch, { passive: true, capture: true }));
+    const timer = setInterval(() => {
+      if (isPlayingRef.current) { touch(); return; }
+      if (!SIGNED_IN_SCREENS.includes(screenRef.current)) { touch(); return; }
+      if (Date.now() - lastActivityRef.current < limitMs || endingRef.current) return;
+      endingRef.current = true;
+      endSession({
+        notice: {
+          title: "Signed out to keep your account safe",
+          message: `Ponytail signs out after ${IDLE_SIGN_OUT_MINUTES} minutes with nobody using it, in case this is a shared computer. Sign in again to keep listening.`,
+        },
+      }).finally(() => { endingRef.current = false; touch(); });
+    }, 30 * 1000);
+    return () => {
+      events.forEach((e) => window.removeEventListener(e, touch, { capture: true }));
+      clearInterval(timer);
     };
   }, [endSession]);
 

@@ -5,7 +5,8 @@ const path = require('path');
 const fs = require('fs');
 const { requireAuth } = require('../middleware/authMiddleware');
 const limits = require('../middleware/rateLimits');
-const { isAllowed, safeFilename, verifyUploads } = require('../utils/uploads');
+const { isAllowed, safeFilename, verifyUploads, FORM_LIMITS } = require('../utils/uploads');
+const { checkStorage } = require('../utils/storage');
 const {
   createPlaylist,
   getMyPlaylists,
@@ -34,14 +35,14 @@ const storage = multer.diskStorage({
 
 const upload = multer({
   storage,
-  limits: { fileSize: 5 * 1024 * 1024 }, // 5MB max
+  limits: { ...FORM_LIMITS, files: 1, fileSize: 5 * 1024 * 1024 }, // 5MB max
   fileFilter: (req, file, cb) => {
     isAllowed(file.mimetype, 'image') ? cb(null, true) : cb(new Error('Invalid file type'));
   },
 });
 
 // Create a playlist — optional 'cover' image field
-router.post('/', requireAuth, limits.uploads, upload.single('cover'), verifyUploads, createPlaylist);
+router.post('/', requireAuth, limits.uploads, checkStorage, upload.single('cover'), verifyUploads, createPlaylist);
 
 // List the current user's playlists
 router.get('/', requireAuth, getMyPlaylists);
@@ -54,7 +55,7 @@ router.get('/followed', requireAuth, getFollowedPlaylists);
 router.get('/:id', requireAuth, getPlaylistDetail);
 
 // Update playlist details (title/description/is_public/cover) — optional 'cover' image field
-router.put('/:id', requireAuth, limits.uploads, upload.single('cover'), verifyUploads, updatePlaylist);
+router.put('/:id', requireAuth, limits.uploads, checkStorage, upload.single('cover'), verifyUploads, updatePlaylist);
 
 // Delete a playlist
 router.delete('/:id', requireAuth, deletePlaylist);

@@ -18,7 +18,8 @@ const fs = require('fs');
 // utils/trackUrls.js for the fuzzy-filesystem-match + upload-branching logic. ──
 const { getCoverUrl, getAudioUrl, buildTrackUrls } = require('../utils/trackUrls');
 const geo = require('../services/geo');
-const { isAllowed, safeFilename, verifyUploads, deleteUploadedFile } = require('../utils/uploads');
+const { isAllowed, safeFilename, verifyUploads, deleteUploadedFile, FORM_LIMITS } = require('../utils/uploads');
+const { checkStorage, requireArtist } = require('../utils/storage');
 const { assertNameAvailable, effectiveName, sendNameError, verifiedAccountForArtist, NameError } = require('../services/artistIdentity');
 const { assertUsernameAvailable } = require('../services/usernames');
 const { cleanLine, cleanParagraph, LIMITS } = require('../utils/cleanText');
@@ -38,14 +39,14 @@ const storage = multer.diskStorage({
 
 const upload = multer({
   storage,
-  limits: { fileSize: 5 * 1024 * 1024 }, // 5MB max
+  limits: { ...FORM_LIMITS, files: 1, fileSize: 5 * 1024 * 1024 }, // 5MB max
   fileFilter: (req, file, cb) => {
     isAllowed(file.mimetype, 'image') ? cb(null, true) : cb(new Error('Invalid file type'));
   },
 });
 
 // Upload profile picture
-router.post('/upload-avatar', requireAuth, limits.uploads, upload.single('avatar'), verifyUploads, async (req, res) => {
+router.post('/upload-avatar', requireAuth, limits.uploads, checkStorage, upload.single('avatar'), verifyUploads, async (req, res) => {
   try {
     if (!req.file) return res.status(400).json({ error: 'No file uploaded' });
     const avatarUrl = `http://localhost:5000/uploads/${req.file.filename}`;
@@ -80,7 +81,7 @@ const trackStorage = multer.diskStorage({
 
 const trackUpload = multer({
   storage: trackStorage,
-  limits: { fileSize: 25 * 1024 * 1024 }, // 25MB max — comfortably covers a full track at high bitrate
+  limits: { ...FORM_LIMITS, files: 2, fileSize: 25 * 1024 * 1024 }, // 25MB max — comfortably covers a full track at high bitrate
   fileFilter: (req, file, cb) => {
     if (file.fieldname === 'audio') {
       isAllowed(file.mimetype, 'audio') ? cb(null, true) : cb(new Error('Invalid audio file type'));
@@ -101,6 +102,8 @@ router.post(
   '/tracks/upload',
   requireAuth,
   limits.uploads,
+  requireArtist,    // before the file arrives, not after (SR-16)
+  checkStorage,
   trackUpload.fields([{ name: 'audio', maxCount: 1 }, { name: 'cover', maxCount: 1 }]),
   verifyUploads,
   async (req, res) => {
@@ -274,7 +277,7 @@ router.delete('/tracks/:id', requireAuth, async (req, res) => {
 // re-uploading a fresh version is the path for that. Reuses the `upload` multer
 // instance from the avatar endpoint above (images only, 5MB) with a 'cover' field,
 // same pattern playlistRoutes.js uses for playlist covers.
-router.put('/tracks/:id', requireAuth, limits.uploads, upload.single('cover'), verifyUploads, async (req, res) => {
+router.put('/tracks/:id', requireAuth, limits.uploads, checkStorage, upload.single('cover'), verifyUploads, async (req, res) => {
   const { id } = req.params;
   const { genre } = req.body;
   const title = cleanLine(req.body.title, LIMITS.trackTitle);

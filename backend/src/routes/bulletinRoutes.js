@@ -5,7 +5,8 @@ const multer = require('multer');
 const router = express.Router();
 const { requireAuth } = require('../middleware/authMiddleware');
 const limits = require('../middleware/rateLimits');
-const { isAllowed, safeFilename, verifyUploads } = require('../utils/uploads');
+const { isAllowed, safeFilename, verifyUploads, FORM_LIMITS } = require('../utils/uploads');
+const { checkStorage } = require('../utils/storage');
 const {
   getPosts, createPost, deletePost,
   likePost, unlikePost,
@@ -21,7 +22,7 @@ const imageUpload = multer({
     destination: (req, file, cb) => cb(null, uploadDir),
     filename: (req, file, cb) => cb(null, safeFilename('post', file.mimetype)),
   }),
-  limits: { fileSize: 8 * 1024 * 1024 }, // 8MB
+  limits: { ...FORM_LIMITS, files: 1, fileSize: 8 * 1024 * 1024 }, // 8MB
   fileFilter: (req, file, cb) => {
     isAllowed(file.mimetype, 'image') ? cb(null, true) : cb(new Error('Photos need to be JPG, PNG, WEBP or GIF.'));
   },
@@ -40,7 +41,7 @@ const optionalImage = (req, res, next) => {
 router.get('/posts', requireAuth, getPosts);
 
 // Publish a post (multipart, optional image)
-router.post('/posts', requireAuth, limits.posting, optionalImage, createPost);
+router.post('/posts', requireAuth, limits.posting, checkStorage, optionalImage, createPost);
 
 // Delete your own post
 router.delete('/posts/:id', requireAuth, deletePost);
