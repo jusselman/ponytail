@@ -78,11 +78,13 @@ const messaging = make({ windowMs: MINUTE, limit: 30, byAccount: true, message: 
 const sessionRefresh = make({ windowMs: 15 * MINUTE, limit: 60, message: 'Too many sign-in renewals.' });
 // Downloading your data runs many queries: a few times an hour is plenty
 const dataExport = make({ windowMs: HOUR, limit: 5, byAccount: true, message: "You've downloaded your data a few times already." });
+// Intimate image removal requests: open to anyone, so per network address
+const removalRequests = make({ windowMs: HOUR, limit: 10, message: "You've sent several removal requests already. Email us if you need to send more." });
 const search = make({ windowMs: MINUTE, limit: 120, message: 'Too many searches.' });
 const catalog = make({ windowMs: MINUTE, limit: 240, message: 'Too many requests.' });
 const reports = make({ windowMs: HOUR, limit: 30, byAccount: true, message: "You've sent a lot of reports in the last hour." });
 
 module.exports = {
   general, loginByAddress, loginByEmailAndAddress, loginByEmail, signup, nameCheck, changePassword,
-  claims, uploads, tips, posting, messaging, reports, search, catalog, sessionRefresh, dataExport,
+  claims, uploads, tips, posting, messaging, reports, search, catalog, sessionRefresh, dataExport, removalRequests,
 };

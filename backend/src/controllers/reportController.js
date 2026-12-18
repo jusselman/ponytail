@@ -9,7 +9,7 @@ const { cleanParagraph, cleanLine } = require('../utils/cleanText');
 // deleted. The person reported is never told who reported them. Reviewing is
 // done with backend/scripts/reviewReports.js. ──
 
-const REASONS = ['spam', 'harassment', 'sexual', 'violence', 'self_harm', 'copyright', 'impersonation', 'other'];
+const REASONS = ['spam', 'harassment', 'sexual', 'violence', 'self_harm', 'copyright', 'impersonation', 'intimate', 'other'];
 const MAX_NOTE = 1000;
 
 const notFound = () => Object.assign(new Error('That item is no longer available.'), { status: 404 });

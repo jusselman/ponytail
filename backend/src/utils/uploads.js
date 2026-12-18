@@ -146,6 +146,25 @@ const cleanImage = async (filePath) => {
   img = img.resize({ width: MAX_IMAGE_SIDE, height: MAX_IMAGE_SIDE, fit: 'inside', withoutEnlargement: true });
   const data = await OUTPUT[ext](img).toBuffer();   // metadata is not copied
   await fs.promises.writeFile(filePath, data);
+  return sha256(data);
+};
+
+// Fingerprint of a stored file's exact bytes
+const sha256 = (data) => require('crypto').createHash('sha256').update(data).digest('hex');
+
+// Is this image's fingerprint on the list of images removed as intimate images
+// shared without consent (TAKE IT DOWN Act; migration 028)? An identical
+// re-upload is refused. Loaded lazily so scripts that only move files don't
+// open a database connection.
+const isBlockedImage = async (hash) => {
+  try {
+    const db = require('../config/db');
+    const { rows } = await db.query('SELECT 1 FROM blocked_image_hashes WHERE sha256 = $1', [hash]);
+    return rows.length > 0;
+  } catch (err) {
+    if (err.code === '42P01') return false;   // migration 028 not run yet
+    throw err;
+  }
 };
 
 // Express middleware: run straight after a multer middleware. Checks every
@@ -186,7 +205,15 @@ const verifyUploads = (req, res, next) => {
   // header looked right but won't decode is treated like any other bad image.
   const images = files.filter((f, i) => detected[i] && MIME_FOR_EXT[detected[i].ext]?.startsWith('image/'));
   Promise.all(images.map((f) => cleanImage(f.path).catch(() => { throw f; })))
-    .then(() => {
+    .then(async (hashes) => {
+      // A copy of an image removed for being shared without consent: refuse it
+      // (and say no more than needed, so the check can't be probed)
+      const blocked = await Promise.all(hashes.map(isBlockedImage)).catch(() => []);
+      if (blocked.some(Boolean)) {
+        files.forEach((f) => removeQuietly(f.path));
+        res.status(400).json({ error: "This image can't be uploaded to Ponytail.", code: 'IMAGE_BLOCKED' });
+        return;
+      }
       // If the route ends up answering with an error (validation, not found,
       // a failed DB write...), nothing points at these files, so remove them
       // rather than leaving orphans in assets/uploads. Routes that succeed
@@ -245,6 +272,7 @@ const deleteUploadedFile = (publicUrl) => {
 
 module.exports = {
   FORM_LIMITS,
+  sha256,
   UPLOAD_DIR,
   cleanImage,
   deleteUploadedFile,

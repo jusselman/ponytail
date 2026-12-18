@@ -15,6 +15,7 @@ const bulletinRoutes = require('./routes/bulletinRoutes');
 const tipRoutes = require('./routes/tipRoutes');
 const claimRoutes = require('./routes/claimRoutes');
 const reportRoutes = require('./routes/reportRoutes');
+const removalRoutes = require('./routes/removalRoutes');
 const path = require('path');
 const { guardUploadsStatic } = require('./utils/uploads');
 
@@ -76,6 +77,7 @@ app.use('/api/bulletin', bulletinRoutes);
 app.use('/api/tips', tipRoutes);
 app.use('/api/claims', claimRoutes);
 app.use('/api/reports', reportRoutes);
+app.use('/api/removal-requests', removalRoutes);
 
 // ── Health check ──
 app.get('/health', (req, res) => {

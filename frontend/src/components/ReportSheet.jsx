@@ -3,6 +3,7 @@ import { useUI } from "../context/UIContext";
 import { sendReport } from "../services/reportService";
 import { blockUser } from "../services/blockService";
 import CrisisResources from "./CrisisResources";
+import RemovalRequestForm from "./RemovalRequestForm";
 import useDialog from '../utils/useDialog';
 
 // ─── Report Sheet ─────────────────────────────────────────────────────────────
@@ -40,6 +41,8 @@ const REASONS = [
   { key: "self_harm", label: "Self-harm or suicide" },
   { key: "copyright", label: "Stolen music or copyright" },
   { key: "impersonation", label: "Pretending to be someone else" },
+  // Only where an image can be: a post's photo, a profile photo, a track cover
+  { key: "intimate", label: "Intimate image shared without consent", types: ["post", "user", "track"] },
   { key: "other", label: "Something else" },
 ];
 
@@ -55,12 +58,15 @@ export default function ReportSheet() {
   const [sending, setSending] = useState(false);
   const [error, setError] = useState(null);
   const [blockState, setBlockState] = useState("idle"); // idle | blocking | blocked | failed
+  // Intimate image: is it of the person reporting (or someone they act for)?
+  // Then it's a legal removal request (48 hours), not just a report.
+  const [isSubject, setIsSubject] = useState(null);     // null | true | false
 
   useEffect(() => {
     if (!reportTarget) return;
     setTarget(reportTarget);
     setReason(null); setNote(""); setStage("form");
-    setSending(false); setError(null); setBlockState("idle");
+    setSending(false); setError(null); setBlockState("idle"); setIsSubject(null);
   }, [reportTarget]);
 
   const send = async () => {
@@ -122,8 +128,8 @@ export default function ReportSheet() {
             </div>
 
             <div role="radiogroup" aria-label="Reason">
-              {REASONS.map((r) => (
-                <button key={r.key} role="radio" aria-checked={reason === r.key} onClick={() => setReason(r.key)} style={pill(reason === r.key)}>
+              {REASONS.filter((r) => !r.types || r.types.includes(target.type)).map((r) => (
+                <button key={r.key} role="radio" aria-checked={reason === r.key} onClick={() => { setReason(r.key); setIsSubject(null); }} style={pill(reason === r.key)}>
                   {r.label}
                 </button>
               ))}
@@ -138,6 +144,36 @@ export default function ReportSheet() {
               <CrisisResources colors={colors} title="If someone may be in danger right now" style={{ margin: "4px 0 12px" }} />
             )}
 
+            {reason === "intimate" && (
+              <div style={{ margin: "4px 0 12px" }}>
+                <div id="intimate-q" style={{ fontSize: "13.5px", color: colors.text, fontFamily: font, lineHeight: 1.5, margin: "4px 2px 8px" }}>
+                  Is this an image of you, or of someone you're asking for (such as your child)?
+                </div>
+                <div role="radiogroup" aria-labelledby="intimate-q" style={{ display: "flex", gap: "8px" }}>
+                  <button role="radio" aria-checked={isSubject === true} onClick={() => setIsSubject(true)} style={{ ...pill(isSubject === true), marginBottom: 0 }}>Yes</button>
+                  <button role="radio" aria-checked={isSubject === false} onClick={() => setIsSubject(false)} style={{ ...pill(isSubject === false), marginBottom: 0 }}>No</button>
+                </div>
+                {isSubject === true && (
+                  <div style={{ fontSize: "12.5px", color: colors.muted, fontFamily: font, lineHeight: 1.5, margin: "12px 2px 0" }}>
+                    We'll remove it and any identical copies within 48 hours of this request. The person who posted it won't see your details.
+                  </div>
+                )}
+              </div>
+            )}
+
+            {reason === "intimate" && isSubject === true && (
+              <RemovalRequestForm
+                target={{ type: target.type, id: target.id, title: target.title, artist: target.artist }}
+                colors={colors} font={font}
+              />
+            )}
+            {reason === "intimate" && isSubject === true && (
+              <button onClick={closeReport} style={{ ...primary(true), backgroundColor: "rgba(255,255,255,0.08)", color: colors.text, marginTop: "10px" }}>
+                Close
+              </button>
+            )}
+
+            {(reason !== "intimate" || isSubject === false) && (<>
             <label style={{ display: "block", fontSize: "12px", color: colors.muted, fontFamily: font, margin: "8px 2px 6px" }}>
               Anything else we should know? (optional)
             </label>
@@ -162,6 +198,7 @@ export default function ReportSheet() {
                 {sending ? "Sending..." : "Send report"}
               </button>
             </div>
+            </>)}
           </>
         )}
 

@@ -16,6 +16,9 @@
 //   node scripts/reviewReports.js dismiss <id> "note"      # nothing breaks the rules
 //   node scripts/reviewReports.js done <id> "note"         # close a Report a Problem message
 //
+// Intimate image reports are listed first with self-harm. Removal requests from
+// the person shown are handled with scripts/removalRequests.js (48-hour deadline).
+//
 // remove, suspend and dismiss close every open report about the same item (or,
 // for suspend, the same person), so the queue doesn't fill with duplicates.
 // <id> can be the first 8 characters of the report id.
@@ -77,7 +80,7 @@ const list = async () => {
             COUNT(*) OVER (PARTITION BY r.target_type, r.target_id) AS same_item
      FROM reports r LEFT JOIN users ru ON ru.id = r.reported_user_id
      WHERE r.status = 'open'
-     ORDER BY (r.reason = 'self_harm') DESC, r.created_at`
+     ORDER BY (r.reason IN ('self_harm', 'intimate')) DESC, r.created_at`
   );
   if (rows.length === 0) return console.log('No open reports.');
   console.log(`${rows.length} open report(s):\n`);
@@ -126,6 +129,14 @@ const show = async (id) => {
   }
   if (r.reason === 'self_harm') {
     console.log('\n  SELF-HARM: if anyone may be in immediate danger, contact emergency services first.');
+  }
+  if (r.reason === 'intimate') {
+    console.log('\n  INTIMATE IMAGE: deal with this today. If the image is clearly intimate and shared without');
+    console.log('  consent, remove it and its identical copies right away with the removal script, which also');
+    console.log('  stops it being uploaded again. Requests from the person shown have a 48-hour legal deadline:');
+    console.log('    node scripts/removalRequests.js list');
+    console.log('  IF THE PERSON SHOWN MAY BE UNDER 18: stop. Do not download, copy or forward it. That is the');
+    console.log('  child-safety process (report to NCMEC, keep a private copy for 1 year), not a removal.');
   }
   if (r.reason === 'copyright' && r.target_type === 'track') {
     console.log('\n  COPYRIGHT: an in-app report is not a legal notice. If the reporter is the owner, ask them to send');

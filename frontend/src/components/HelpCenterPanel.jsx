@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { SUPPORT_EMAIL, COPYRIGHT_EMAIL } from "../constants/legal";
+import RemovalRequestPanel, { REMOVAL_NOTICE } from "./RemovalRequestPanel";
 import CrisisResources from "./CrisisResources";
 import { pressable } from '../utils/a11y';
 
@@ -181,6 +182,7 @@ const FAQItem = ({ q, a }) => {
 // bottom sheet, since this is reference content someone might revisit and
 // scroll through at length, not a one-off confirmation. ──
 export default function HelpCenterPanel({ isOpen, onClose }) {
+  const [removalOpen, setRemovalOpen] = useState(false);
   return (
     <div style={{
       position: "absolute", inset: 0, zIndex: 5,
@@ -238,6 +240,28 @@ export default function HelpCenterPanel({ isOpen, onClose }) {
           </div>
         ))}
 
+        {/* Intimate images shared without consent: the notice the TAKE IT DOWN Act
+        requires, always visible like the crisis resources below, with the way
+        to ask for removal (also on the sign-in screen, for people without an
+        account). */}
+        <div style={{ backgroundColor: colors.bgCard, borderRadius: "14px", padding: "18px", marginBottom: "16px" }}>
+          <h3 style={{ fontSize: "14px", fontWeight: "700", color: colors.text, fontFamily: "'Kanit', sans-serif", margin: "0 0 8px" }}>
+            Intimate images shared without consent
+          </h3>
+          {REMOVAL_NOTICE.slice(0, 2).map((p) => (
+            <div key={p.slice(0, 20)} style={{ fontSize: "13px", color: colors.textSecondary, fontFamily: "'Kanit', sans-serif", lineHeight: 1.6, marginBottom: "10px" }}>{p}</div>
+          ))}
+          <button
+            onClick={() => setRemovalOpen(true)}
+            style={{
+              padding: "10px 16px", borderRadius: "50px", border: `1.5px solid ${colors.teal}`, background: "none",
+              color: colors.teal, fontSize: "13px", fontWeight: "600", fontFamily: "'Kanit', sans-serif", cursor: "pointer",
+            }}
+          >
+            Request removal
+          </button>
+        </div>
+
         {/* Crisis resources — always visible, not tucked inside an accordion, so
         someone who needs it doesn't have to hunt for it. */}
         <CrisisResources colors={colors} style={{ marginBottom: "16px" }} />
@@ -269,6 +293,7 @@ export default function HelpCenterPanel({ isOpen, onClose }) {
           </div>
         </div>
       </div>
+      <RemovalRequestPanel isOpen={removalOpen} onClose={() => setRemovalOpen(false)} />
     </div>
   );
 }

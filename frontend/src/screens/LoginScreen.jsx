@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { register, login } from '../services/authService';
 import logo from '../assets/images/ponyLogo.png';
 import PonytailNotice from '../components/PonytailNotice';
+import RemovalRequestPanel from '../components/RemovalRequestPanel';
 import { useUI } from '../context/UIContext';
 
 
@@ -505,6 +506,9 @@ const LoginScreen = ({ setLocalScreen, setAppScreen, showNotice }) => {
 export default function AuthScreen({ setScreen: setAppScreen }) {
   const [localScreen, setLocalScreen] = useState("landing");
   const [notice, setNotice] = useState(null);   // in-app sheet instead of alert()
+  // Intimate image removal requests: open to anyone, so linked from the first
+  // screens, before signing in (TAKE IT DOWN Act notice)
+  const [removalOpen, setRemovalOpen] = useState(false);
 
   // Signed out because another tab switched accounts or signed out (SR-51)
   const { signedOutNotice, clearSignedOutNotice } = useUI();
@@ -550,6 +554,20 @@ export default function AuthScreen({ setScreen: setAppScreen }) {
               setAppScreen={setAppScreen}
             />
           )}
+
+          {(localScreen === "landing" || localScreen === "login") && (
+            <button
+              onClick={() => setRemovalOpen(true)}
+              style={{
+                position: "absolute", bottom: "16px", left: 0, right: 0, margin: "0 auto",
+                background: "none", border: "none", cursor: "pointer",
+                color: colors.muted, fontSize: "12px", fontFamily: "'Kanit', sans-serif", textDecoration: "underline",
+              }}
+            >
+              Report an intimate image shared without consent
+            </button>
+          )}
+          <RemovalRequestPanel isOpen={removalOpen} onClose={() => setRemovalOpen(false)} />
 
           <PonytailNotice
             isOpen={!!notice}
